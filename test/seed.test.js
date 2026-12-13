@@ -1,0 +1,89 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { buildSeedPlan, toJiraLink, runSeed } = require('../src/seed');
+const { loadFixture } = require('../src/impact');
+
+test('seed plan is complete and link refs resolve', () => {
+  const fx = loadFixture();
+  const plan = buildSeedPlan(fx);
+  const expectedLinks = Object.values(fx.issues).reduce(
+    (n, i) => n + (i.links || []).length,
+    0
+  );
+  assert.equal(plan.creations.length, Object.keys(fx.issues).length);
+  assert.equal(plan.links.length, expectedLinks);
+  assert.equal(plan.confluence.length, fx.confluence.length);
+  assert.equal(fx.issues['DEMO-001'].links.length, 3, 'DEMO-001 keeps its 3 links');
+  for (const l of plan.links) {
+    assert.ok(l.from in fx.issues, `from ${l.from} exists`);
+    assert.ok(l.to in fx.issues, `to ${l.to} exists`);
+  }
+});
+
+test('seed plan rejects a dangling link', () => {
+  const fx = loadFixture();
+  fx.issues['DEMO-001'].links.push({ key: 'DEMO-404', type: 'BLOCKS' });
+  assert.throws(() => buildSeedPlan(fx), /unknown issue DEMO-404/);
+});
+
+test('toJiraLink maps the three link types', () => {
+  assert.deepEqual(toJiraLink('DEMO-1', 'DEMO-2', 'BLOCKS'), {
+    type: { name: 'Blocks' },
+    outwardIssue: { key: 'DEMO-1' },
+    inwardIssue: { key: 'DEMO-2' },
+  });
+  assert.deepEqual(toJiraLink('DEMO-1', 'DEMO-2', 'IS BLOCKED BY'), {
+    type: { name: 'Blocks' },
+    outwardIssue: { key: 'DEMO-2' },
+    inwardIssue: { key: 'DEMO-1' },
+  });
+  assert.deepEqual(toJiraLink('DEMO-1', 'DEMO-2', 'RELATES TO'), {
+    type: { name: 'Relates' },
+    inwardIssue: { key: 'DEMO-1' },
+    outwardIssue: { key: 'DEMO-2' },
+  });
+});
+
+test('runSeed remaps planned refs to real keys', async () => {
+  const fx = loadFixture();
+  let n = 0;
+  const links = [];
+  const pages = [];
+  const api = {
+    async createIssue() {
+      n += 1;
+      return { key: `DEMO-${n}` };
+    },
+    async createLink(body) {
+      links.push(body);
+      return true;
+    },
+    async createPage(p) {
+      pages.push(p);
+      return {};
+    },
+  };
+
+  const res = await runSeed(api, fx);
+  const expectedLinks = Object.values(fx.issues).reduce(
+    (n, i) => n + (i.links || []).length,
+    0
+  );
+  // insertion order: DEMO-001, DEMO-198, ... -> DEMO-1, DEMO-2, ...
+  assert.equal(Object.keys(res.mapping).length, Object.keys(fx.issues).length);
+  assert.equal(res.mapping['DEMO-001'], 'DEMO-1');
+  assert.equal(res.mapping['DEMO-198'], 'DEMO-2');
+  assert.equal(res.created.issues, Object.keys(fx.issues).length);
+  assert.equal(res.created.links, expectedLinks);
+  assert.equal(res.created.pages, fx.confluence.length);
+
+  // First link: DEMO-001 BLOCKS DEMO-198 -> DEMO-1 blocks DEMO-2
+  assert.deepEqual(links[0], {
+    type: { name: 'Blocks' },
+    outwardIssue: { key: 'DEMO-1' },
+    inwardIssue: { key: 'DEMO-2' },
+  });
+  // Confluence mentions remapped to real keys
+  assert.deepEqual(pages[0].mentions, ['DEMO-4']);
+});

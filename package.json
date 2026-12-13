@@ -1,0 +1,26 @@
+{
+  "name": "physis-impact",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jira issue-impact analysis grounded in evidence (Codegeist entry)",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:wasm": "cd wasm-core && node test.js",
+    "build:wasm": "cd wasm-core && ./build.sh",
+    "verify:panel": "node scripts/verify-panel.js",
+    "demo": "node src/impact.js DEMO-001 --assert",
+    "demo:071": "node src/impact.js DEMO-071 --assert",
+    "demo:no-physis": "node src/impact.js DEMO-001 --no-physis --assert",
+    "demo:all": "node src/impact.js DEMO-001 --assert && node src/impact.js DEMO-071 --assert && node src/impact.js DEMO-001 --no-physis --assert"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/bridge": "^7.3.0",
+    "@forge/react": "^12.5.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
