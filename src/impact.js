@@ -60,7 +60,12 @@ function buildPacket(fx, key, { usePhysis, jiraAt = '2026-12-15T14:22:00Z', anal
   }
   const codePath = [];
   const gaps = [];
-  const analysis = analysisOverride || fx.analysis || null;
+  // Per-issue analysis: the core only sees the files this issue's commits touch,
+  // so neighbours are exactly what a live run would compute (no cross-issue edges
+  // leaking in from a global snapshot). Fall back to a single global `analysis`
+  // only when no per-issue entry exists (e.g. a fixture that ships one).
+  const perIssue = fx.analysisByIssue && fx.analysisByIssue[key];
+  const analysis = analysisOverride || perIssue || fx.analysis || null;
   if (usePhysis) {
     if (!analysis) {
       gaps.push('code context unavailable (physis-core not built)');
@@ -130,8 +135,12 @@ function buildPacket(fx, key, { usePhysis, jiraAt = '2026-12-15T14:22:00Z', anal
   const hypothesise = require('./whatif').hypothesise;
   const compare = require('./whatif').compare;
   const fxHyp = fx.whatif && fx.whatif[key];
-  if (fxHyp && usePhysis) {
-    for (const h of fxHyp) {
+  // Resolver/live path supplies hypotheses via an optional `whatifOverride` so
+  // the tool layer can compute counterfactuals without shipping the fixture.
+  const hyps = fx.whatifOverride && fx.whatifOverride[key];
+  const effectiveHyp = hyps || fxHyp;
+  if (effectiveHyp && usePhysis) {
+    for (const h of effectiveHyp) {
       const scenario = hypothesise(base, h);
       scenario.comparison = compare(base, scenario);
       whatif.push(scenario);

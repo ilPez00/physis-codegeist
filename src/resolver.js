@@ -46,6 +46,14 @@ async function getImpactData(api, key, { usePhysis = true, jiraAt } = {}) {
   if (typeof api.getScenarios === 'function') {
     scenarios = await api.getScenarios(key);
   }
+  // Counterfactual hypotheses likewise come from the adapter only when present
+  // AND alongside scenario metadata; a live site that supplies one without the
+  // other should not get half a scenario set (hypothesise needs the withdrawal).
+  let whatifOverride;
+  if (typeof api.getWhatif === 'function' && scenarios) {
+    const w = await api.getWhatif(key);
+    if (w) whatifOverride = { [key]: w };
+  }
 
   const fixture = {
     project: key.split('-')[0],
@@ -55,6 +63,7 @@ async function getImpactData(api, key, { usePhysis = true, jiraAt } = {}) {
     analysis,
     unindexed,
     scenarios: scenarios ? { [key]: scenarios } : undefined,
+    whatifOverride,
   };
 
   return buildPacket(fixture, key, { usePhysis, jiraAt, analysis });

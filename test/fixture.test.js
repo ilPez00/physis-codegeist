@@ -8,23 +8,35 @@ const { loadFixture, buildPacket, assertGates } = require('../src/impact');
 const fx = loadFixture();
 
 // Every file named by a commit must be either analysed or unindexed, never both.
-test('fixture: no commit file is both analysed and unindexed', () => {
-  const analysed = new Set((fx.analysis.nodes || []).map((n) => n.path));
+// Analyses are per-issue (fx.analysisByIssue); a file may be analysed for one
+// issue and unindexed for another, so check per-issue and union for the global
+// "never both in the same analysis" rule.
+test('fixture: no commit file is both analysed and unindexed (per issue)', () => {
   const unindexed = new Set(fx.unindexed || []);
-  const touched = new Set();
-  for (const c of fx.commits) for (const f of c.files) touched.add(f);
-  const both = [...touched].filter((f) => analysed.has(f) && unindexed.has(f));
-  assert.deepEqual(both, [], 'files in both analysis and unindexed: ' + both.join(', '));
+  const byIssue = fx.analysisByIssue || {};
+  for (const [issue, a] of Object.entries(byIssue)) {
+    const analysed = new Set((a.nodes || []).map((n) => n.path));
+    const touched = new Set();
+    for (const c of fx.commits) if (c.issue === issue) for (const f of c.files) touched.add(f);
+    const both = [...touched].filter((f) => analysed.has(f) && unindexed.has(f));
+    assert.deepEqual(both, [], `${issue}: files in both analysis and unindexed: ${both.join(', ')}`);
+  }
 });
 
-// Every commit file must have an explainable state: analysed, or explicitly unindexed.
+// Every commit file must have an explainable state: analysed for its issue, or
+// explicitly unindexed.
 test('fixture: every commit file is analysed or explicitly unindexed', () => {
-  const analysed = new Set((fx.analysis.nodes || []).map((n) => n.path));
   const unindexed = new Set(fx.unindexed || []);
-  const touched = new Set();
-  for (const c of fx.commits) for (const f of c.files) touched.add(f);
-  const gaps = [...touched].filter((f) => !analysed.has(f) && !unindexed.has(f));
-  assert.deepEqual(gaps, [], 'commit files with no analysis state: ' + gaps.join(', '));
+  const byIssue = fx.analysisByIssue || {};
+  const problems = [];
+  for (const c of fx.commits) {
+    const a = byIssue[c.issue];
+    const analysed = new Set((a && a.nodes ? a.nodes : []).map((n) => n.path));
+    for (const f of c.files) {
+      if (!analysed.has(f) && !unindexed.has(f)) problems.push(`${c.issue}:${f}`);
+    }
+  }
+  assert.deepEqual(problems, [], 'commit files with no analysis state: ' + problems.join(', '));
 });
 
 // Every issue that claims a code path must actually have one when physis is on,

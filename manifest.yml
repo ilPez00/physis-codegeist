@@ -31,3 +31,37 @@ app:
       - read:confluence-content.all
       - write:confluence-content.all
       - read:repository:bitbucket
+
+# Rovo agent surface (mandatory metadata from 2027-01-05; MCP bonus before then).
+# Exposes the same handlers the Forge panel uses; all tools are read-only.
+rovo:
+  agent:
+    name: Physis Impact
+    description: >
+      Explain what changing or resolving an issue affects, citing linked issues,
+      Confluence pages, code-path coherence, evidence gaps, contradictions,
+      withdrawals, and counterfactuals.
+    descriptionLong: >
+      Physis Impact wraps the Physis provenance world model. For any Jira issue it
+      returns an evidence packet: directly linked issues, Confluence pages, the
+      code path with coherence and nearest neighbours, explicit evidence gaps,
+      contradictions kept as DISPUTED with both assertions and no winner,
+      withdrawals that mark dependent claims LOST with their premise, and
+      read-only counterfactuals ("what if this file were indexed" / "what if this
+      observation were withdrawn"). It never fabricates evidence and never
+      modifies the base packet.
+  tools:
+    - name: physis_impact
+      description: Full evidence packet for an issue key.
+      inputRequired: [issue_key]
+    - name: physis_contradict
+      description: Contradictions (DISPUTED facts) for an issue, both assertions preserved.
+      inputRequired: [issue_key]
+    - name: physis_scenario
+      description: Counterfactual for an issue; hypothesis is "index" or "withdraw" (optionally an observation id).
+      inputRequired: [issue_key]
+      inputOptional: [hypothesis]
+    - name: physis_withdraw
+      description: Withdraw an observation and list dependent claims that go LOST with their premise.
+      inputRequired: [issue_key]
+      inputOptional: [observation_id]

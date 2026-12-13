@@ -260,77 +260,6 @@
     "auth/revocation.rs": "fn revoke(token) { revoke_token(token); }\n// token revocation endpoint",
     "auth/jwt_keys.rs": "// jwt signing key rollover; rotate signing_keys\nfn roll_keys() { rotate(); }"
   },
-  "analysis": {
-    "nodes": [
-      {
-        "path": "auth/jwt_keys.rs",
-        "coherence": 0.824
-      },
-      {
-        "path": "auth/revocation.rs",
-        "coherence": 0.8295
-      },
-      {
-        "path": "auth/session.rs",
-        "coherence": 0.9126
-      },
-      {
-        "path": "auth/token_handler_test.rs",
-        "coherence": 0.931
-      },
-      {
-        "path": "auth/token_handler.rs",
-        "coherence": 1
-      }
-    ],
-    "edges": [
-      {
-        "from": "auth/token_handler_test.rs",
-        "to": "auth/token_handler.rs",
-        "score": 0.9576
-      },
-      {
-        "from": "auth/token_handler.rs",
-        "to": "auth/session.rs",
-        "score": 0.9126
-      },
-      {
-        "from": "auth/token_handler_test.rs",
-        "to": "auth/session.rs",
-        "score": 0.9045
-      },
-      {
-        "from": "auth/token_handler.rs",
-        "to": "auth/revocation.rs",
-        "score": 0.8772
-      },
-      {
-        "from": "auth/jwt_keys.rs",
-        "to": "auth/token_handler.rs",
-        "score": 0.8601
-      },
-      {
-        "from": "auth/token_handler_test.rs",
-        "to": "auth/jwt_keys.rs",
-        "score": 0.8318
-      },
-      {
-        "from": "auth/jwt_keys.rs",
-        "to": "auth/session.rs",
-        "score": 0.8143
-      },
-      {
-        "from": "auth/revocation.rs",
-        "to": "auth/session.rs",
-        "score": 0.813
-      },
-      {
-        "from": "auth/revocation.rs",
-        "to": "auth/token_handler_test.rs",
-        "score": 0.7982
-      }
-    ]
-  },
   "unindexed": [
     "auth/middleware.rs"
   ],
@@ -392,5 +321,93 @@
         "note": "if the mail-server delivery observation were withdrawn, claim:disclosure-received would be LOST (premise seq 47)"
       }
     ]
+  },
+  "analysisByIssue": {
+    "DEMO-001": {
+      "count": {
+        "edges": 3,
+        "nodes": 3
+      },
+      "edges": [
+        {
+          "from": "auth/token_handler_test.rs",
+          "score": 0.9576281905174255,
+          "to": "auth/token_handler.rs"
+        },
+        {
+          "from": "auth/token_handler_test.rs",
+          "score": 0.9044617414474487,
+          "to": "auth/session.rs"
+        },
+        {
+          "from": "auth/token_handler.rs",
+          "score": 0.9126436710357666,
+          "to": "auth/session.rs"
+        }
+      ],
+      "nodes": [
+        {
+          "coherence": 0.9310449361801147,
+          "path": "auth/token_handler_test.rs"
+        },
+        {
+          "coherence": 1,
+          "path": "auth/token_handler.rs"
+        },
+        {
+          "coherence": 0.9126436710357666,
+          "path": "auth/session.rs"
+        }
+      ]
+    },
+    "DEMO-014": {
+      "count": {
+        "edges": 0,
+        "nodes": 1
+      },
+      "edges": [],
+      "nodes": [
+        {
+          "coherence": 1,
+          "path": "auth/revocation.rs"
+        }
+      ]
+    },
+    "DEMO-058": {
+      "count": {
+        "edges": 0,
+        "nodes": 1
+      },
+      "edges": [],
+      "nodes": [
+        {
+          "coherence": 1,
+          "path": "auth/jwt_keys.rs"
+        }
+      ]
+    },
+    "DEMO-071": {
+      "count": {
+        "edges": 1,
+        "nodes": 2
+      },
+      "edges": [
+        {
+          "from": "auth/revocation.rs",
+          "score": 0.7897156476974487,
+          "to": "auth/jwt_keys.rs"
+        }
+      ],
+      "nodes": [
+        {
+          "coherence": 1,
+          "path": "auth/revocation.rs"
+        },
+        {
+          "coherence": 0.7897156476974487,
+          "path": "auth/jwt_keys.rs"
+        }
+      ]
+    }
   }
 }

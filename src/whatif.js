@@ -29,7 +29,17 @@ function hypothesise(packet, hypothesis) {
     const w = (packet.scenarios || []).find(
       (s) => s.type === 'WITHDRAWAL' && s.withdrawn.id === hypothesis.observation
     );
-    if (!w) throw new Error(`no withdrawal scenario for ${hypothesis.observation}`);
+    if (!w) {
+      // Absent withdrawal: report no counterfactual rather than throwing, so a
+      // live adapter that lacks the scenario degrades to "not available".
+      return {
+        type: 'HYPOTHESIS',
+        hypothesis,
+        result: { lost: [], withdrawn: null, baseUnchanged: true, available: false },
+        comparison: { stable: true, changes: [] },
+        note: `no withdrawal scenario for ${hypothesis.observation}`,
+      };
+    }
     return {
       type: 'HYPOTHESIS',
       hypothesis,

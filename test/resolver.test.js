@@ -20,13 +20,20 @@ function mockApi(fx) {
       return fx.contents[p] != null ? fx.contents[p] : null;
     },
     async physisContext(entries) {
-      const analyzed = new Set(
-        entries.filter((e) => e.content != null).map((e) => e.path)
-      );
-      return {
-        analysis: fx.analysis,
-        unindexed: entries.filter((e) => !analyzed.has(e.path)).map((e) => e.path),
-      };
+      // Mirror production: run the real core over the fetched contents so the
+      // resolver exercises the same per-issue analysis path (not a stale global
+      // snapshot).
+      const core = require('../src/physis-wasm');
+      if (!core.available()) {
+        return { analysis: null, unindexed: entries.map((e) => e.path) };
+      }
+      const res = core.analyze(entries);
+      if (!res || res.error) {
+        return { analysis: null, unindexed: entries.map((e) => e.path) };
+      }
+      const analyzed = new Set((res.nodes || []).map((n) => n.path));
+      const unindexed = entries.filter((e) => !analyzed.has(e.path)).map((e) => e.path);
+      return { analysis: res, unindexed };
     },
   };
 }
@@ -108,13 +115,16 @@ test('resolver and CLI produce the same scenario view', async () => {
     getCommits: async (k) => fx.commits.filter((c) => c.issue === k),
     getFileContent: async (p) => (fx.contents[p] != null ? fx.contents[p] : null),
     physisContext: async (entries) => {
-      const analyzed = new Set(entries.filter((e) => e.content != null).map((e) => e.path));
-      return {
-        analysis: fx.analysis,
-        unindexed: entries.filter((e) => !analyzed.has(e.path)).map((e) => e.path),
-      };
+      const core = require('../src/physis-wasm');
+      if (!core.available()) return { analysis: null, unindexed: entries.map((e) => e.path) };
+      const res = core.analyze(entries);
+      if (!res || res.error) return { analysis: null, unindexed: entries.map((e) => e.path) };
+      const analyzed = new Set((res.nodes || []).map((n) => n.path));
+      const unindexed = entries.filter((e) => !analyzed.has(e.path)).map((e) => e.path);
+      return { analysis: res, unindexed };
     },
     getScenarios: async (k) => (fx.scenarios && fx.scenarios[k]) || null,
+    getWhatif: async (k) => (fx.whatif && fx.whatif[k]) || null,
   };
   const live = await getImpactData(liveApi, 'DEMO-001', {
     usePhysis: true,
