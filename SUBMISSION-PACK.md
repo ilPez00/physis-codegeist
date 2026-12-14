@@ -21,9 +21,15 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
 ## 2. Honest limits (labelled, not hidden)
 
 - **Live Bitbucket unverified** — commits are fixture data; no live Bitbucket call
-  has been exercised against a real repo.
-- **`.wasm`-in-Forge pending deploy** — the WASM core runs in Node; shipping it
-  inside the Forge `nodejs22.x` function is the remaining deploy step (W9).
+  has been exercised against a real repo. The `read:repository:bitbucket` scope
+  is excluded from the deployed manifest: it is a workspace scope and Forge
+  lint forbids mixing it with the site scopes the panel needs. Bitbucket reads
+  surface as an explicit gap until a workspace-scoped build ships.
+- **Forge deploy done (W9), live panel pending** — app `35d1adc9…` deployed to
+  the development environment on 2026-12-14 (`forge lint` clean, version 2.0.0).
+  The Rust/WASM core ships inlined (base64) behind a static require, since Forge
+  does not bundle loose `.wasm` files; offline gate unchanged (47/47, WASM OK).
+  Installing on the demo site and seeding DEMO is the remaining live step.
 - **Teamwork Graph preview constraint** — one preview surfaced by the fixture;
   documented as a constraint, not a bug fixed.
 
