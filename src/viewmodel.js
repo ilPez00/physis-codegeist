@@ -41,47 +41,6 @@ function toViewModel(packet) {
         heading: 'Provenance',
         items: (p.provenance || []).map((s) => `${s.source} — ${s.detail} @ ${s.at}`),
       },
-      {
-        heading: 'Scenarios',
-        items: (p.scenarios || []).map((s) => {
-          if (s.type === 'CONTRADICTION') {
-            return [
-              `DISPUTED: ${s.fact} — no winner`,
-              ...s.assertions.map(
-                (a) => `  - ${a.value} [${a.kind}] by ${a.source}${a.at ? ' @ ' + a.at : ''}`
-              ),
-            ].join('\n');
-          }
-          if (s.type === 'WITHDRAWAL') {
-            return [
-              `WITHDRAWN: ${s.withdrawn.id} (${s.withdrawn.status})`,
-              ...s.lost.map((l) => `  - LOST: ${l.claim} because ${l.because}${l.premiseSeq ? ` (premise seq ${l.premiseSeq})` : ''}`),
-              '  base packet unchanged',
-            ].join('\n');
-          }
-          return String(s.type || s);
-        }),
-      },
-      {
-        heading: 'What if (counterfactual)',
-        items: (p.whatif || []).map((h) => {
-          const r = h.result || {};
-          const lines = [`HYPOTHESIS: ${h.hypothesis.kind} — ${h.hypothesis.observation || h.hypothesis.kind}`];
-          if (r.lost && r.lost.length)
-            lines.push(...r.lost.map((l) => `  - LOST: ${l.claim} (was ${l.status}, premise seq ${l.premiseSeq})`));
-          if (r.unknownCoherence && r.unknownCoherence.length)
-            lines.push(`  - would enter code path: ${r.unknownCoherence.join(', ')} (coherence UNKNOWN — not fabricated)`);
-          const c = h.comparison;
-          if (c) {
-            lines.push(
-              c.stable
-                ? '  no change vs base'
-                : c.changes.map((d) => `  ~ ${d.what}: ${d.base} -> ${d.scenario}`).join('\n')
-            );
-          }
-          return lines.join('\n');
-        }),
-      },
     ],
     // Structured nodes for the panel to render as distinct cards.
     scenarioNodes: scenarioNodes(p.scenarios),

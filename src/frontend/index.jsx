@@ -3,7 +3,7 @@
 // Deploy-time artifact: bundling needs @forge/react + the Forge CLI.
 import React, { useEffect, useState } from 'react';
 import { invoke } from '@forge/bridge';
-import { Text, Stack, Box, Heading, Spinner } from '@forge/react';
+import { Text, Stack, Box, Heading, Spinner, Button, Link } from '@forge/react';
 import viewmodel from '../viewmodel';
 
 const ScenarioCard = ({ node }) => {
@@ -70,15 +70,31 @@ const WhatIfCard = ({ node }) => (
   </Box>
 );
 
+// Issue keys (DEMO-12) become browse links; everything else stays text.
+const LinkedText = ({ text }) => {
+  const parts = String(text).split(/\b([A-Z][A-Z0-9]+-\d+)\b/g);
+  return (
+    <Text>
+      {parts.map((part, i) =>
+        /^[A-Z][A-Z0-9]+-\d+$/.test(part) ? (
+          <Link key={i} href={`/browse/${part}`}>
+            {part}
+          </Link>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </Text>
+  );
+};
+
 const Section = ({ heading, items }) => (
   <Box>
     <Heading size="small">{heading}</Heading>
     {items.length === 0 ? (
       <Text>— none</Text>
     ) : (
-      items.map((item, i) => (
-        <Text key={i}>{typeof item === 'string' ? item : JSON.stringify(item)}</Text>
-      ))
+      items.map((item, i) => <LinkedText key={i} text={typeof item === 'string' ? item : JSON.stringify(item)} />)
     )}
   </Box>
 );
@@ -86,16 +102,55 @@ const Section = ({ heading, items }) => (
 const Panel = () => {
   const [packet, setPacket] = useState(null);
   const [err, setErr] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [seedNote, setSeedNote] = useState(null);
+
+  const load = () => {
+    setBusy(true);
+    return invoke('getImpact')
+      .then((p) => {
+        setPacket(p);
+        setErr(null);
+      })
+      .catch((e) => setErr(String(e)))
+      .finally(() => setBusy(false));
+  };
 
   useEffect(() => {
-    invoke('getImpact')
-      .then(setPacket)
-      .catch((e) => setErr(String(e)));
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (err) return <Text>{err}</Text>;
+  const onSeed = () => {
+    setBusy(true);
+    setSeedNote(null);
+    invoke('seedDemo')
+      .then((res) => {
+        const c = (res && res.created) || {};
+        setSeedNote(
+          `Seeded DEMO: ${c.issues || 0} created, ${res.reused || 0} reused, ` +
+            `${(res.gaps || []).length} page gap(s). Refreshing…`
+        );
+        return load();
+      })
+      .catch((e) => setSeedNote(`Seed failed: ${String(e)}`))
+      .finally(() => setBusy(false));
+  };
+
+  if (err && !packet) return <Text>{err}</Text>;
   if (!packet) return <Spinner label="Loading impact analysis" />;
-  if (packet.error) return <Text>{packet.error}</Text>;
+  if (packet.error) {
+    return (
+      <Stack space="space.100">
+        <Text>{packet.error}</Text>
+        <Text>Tip: seed the DEMO project, then open DEMO-1.</Text>
+        <Button onClick={onSeed} isDisabled={busy}>
+          Seed demo
+        </Button>
+        {seedNote ? <Text>{seedNote}</Text> : null}
+      </Stack>
+    );
+  }
 
   const vm = viewmodel.toViewModel(packet);
 
@@ -103,6 +158,16 @@ const Panel = () => {
     <Stack space="space.200">
       <Heading size="small">{vm.title}</Heading>
       <Text>{vm.subtitle}</Text>
+      <Stack space="space.100">
+        <Button onClick={load} isDisabled={busy}>
+          Refresh
+        </Button>
+        <Button onClick={onSeed} isDisabled={busy} appearance="subtle">
+          Seed demo
+        </Button>
+        {seedNote ? <Text>{seedNote}</Text> : null}
+        {err ? <Text>{err}</Text> : null}
+      </Stack>
 
       {vm.sections.map((section) => (
         <Section key={section.heading} heading={section.heading} items={section.items} />

@@ -18,6 +18,11 @@ test('view-model sections from DEMO-001', () => {
   assert.ok(byHeading['Code path'][0].includes('coherence'), 'code path shows coherence');
   assert.ok(byHeading['Evidence gaps'].some((g) => /middleware/.test(g)), 'middleware gap');
   assert.ok(byHeading['Provenance'].some((p) => /Jira API/.test(p)), 'Jira provenance');
+  // R3 dedupe: scenarios/what-if render ONLY as structured cards, never as
+  // flat sections too (previously each card appeared twice in the panel).
+  assert.equal(byHeading['Scenarios'], undefined, 'no flat Scenarios section');
+  assert.equal(byHeading['What if (counterfactual)'], undefined, 'no flat What-if section');
+  assert.equal(vm.sections.length, 5, 'exactly five flat sections remain');
 });
 
 test('view-model handles an empty/disabled packet', () => {
