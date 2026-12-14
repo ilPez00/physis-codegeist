@@ -13,7 +13,8 @@ const { buildPacket } = require('./impact');
 //     key search matches nothing — pages often cite topics, not keys.
 //   getCommits(key)          -> [{hash,issue,message,files,date}]
 //   physisContext(files)     -> { physis: {file:{callers,tests}}, unindexed:[...] }
-//   getScenarios?(key)       -> scenario metadata for demo keys (optional; live mode returns null)
+//   getScenarios?(key, summary?) -> scenario metadata for demo keys (optional; live mode returns null)
+//     summary enables robust live→fixture mapping (see forge-adapter R1)
 async function getImpactData(api, key, { usePhysis = true, jiraAt } = {}) {
   const issue = await api.getIssue(key);
   if (!issue) throw new Error(`issue not found: ${key}`);
@@ -53,14 +54,14 @@ async function getImpactData(api, key, { usePhysis = true, jiraAt } = {}) {
   // Demo scenario metadata is not live data. Only fetch it when the adapter
   // explicitly exposes it, so a real site never gets demo-only claims attached.
   if (typeof api.getScenarios === 'function') {
-    scenarios = await api.getScenarios(key);
+    scenarios = await api.getScenarios(key, issue.summary);
   }
   // Counterfactual hypotheses likewise come from the adapter only when present
   // AND alongside scenario metadata; a live site that supplies one without the
   // other should not get half a scenario set (hypothesise needs the withdrawal).
   let whatifOverride;
   if (typeof api.getWhatif === 'function' && scenarios) {
-    const w = await api.getWhatif(key);
+    const w = await api.getWhatif(key, issue.summary);
     if (w) whatifOverride = { [key]: w };
   }
 

@@ -124,6 +124,32 @@ test('demo scenarios are opt-in via PHYSIS_DEMO_SCENARIOS (default off)', async 
   }
 });
 
+test('scenario mapping resolves by summary even with shuffled live keys (R1)', async () => {
+  const saved = process.env.PHYSIS_DEMO_SCENARIOS;
+  const api = {
+    __forgeMock: true,
+    asApp: () => ({ requestJira: async () => ({ ok: false }) }),
+  };
+  try {
+    process.env.PHYSIS_DEMO_SCENARIOS = '1';
+    const a = makeForgeAdapter(api);
+    // DEMO-001's summary under a shuffled live key still maps to the fixture ref.
+    assert.ok(a.getScenarios('DEMO-99', 'Rotate API tokens'), 'summary match beats position');
+    assert.ok(a.getWhatif('DEMO-99', 'Rotate API tokens'), 'whatif summary match');
+    // Positional fallback still works when summary matches nothing fixture-side.
+    assert.ok(a.getScenarios('DEMO-1'), 'positional fallback intact');
+    // Unknown summary + out-of-range position -> null (no false attach).
+    assert.equal(a.getScenarios('DEMO-999', 'No such issue'), null);
+    // Positional fallback is project-agnostic by design (DEMO-N -> ref N-1):
+    // a foreign key at position 1 resolves to DEMO-001's scenarios. The flag
+    // still gates everything, so real projects stay clean by default.
+    assert.ok(a.getScenarios('PROJ-1', 'No such issue'), 'positional fallback is key-position based');
+  } finally {
+    if (saved === undefined) delete process.env.PHYSIS_DEMO_SCENARIOS;
+    else process.env.PHYSIS_DEMO_SCENARIOS = saved;
+  }
+});
+
 test('getConfluenceMentions parses and dedupes across keys', async () => {
   const page = { results: [{ title: 'Runbook', resultGlobalContainer: { title: 'OPS' }, lastModified: 'x' }] };
   const p1 = atl.confluenceSearchPath('DEMO-001');

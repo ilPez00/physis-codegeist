@@ -34,6 +34,27 @@ function safeRoute(path, api) {
 // search returns what they can see — live, as-app CQL/listing returned
 // empty while as-user CQL found the pages. Seed/webtrigger stay asApp
 // (operator actions needing app scopes; no user context in triggers).
+// One cached fixture clone per adapter instance (was two deep-clones per
+// packet). loadFixture already clones, so caching the result is safe.
+let _fixtureCache = null;
+function cachedFixture() {
+  if (!_fixtureCache) _fixtureCache = require('./impact').loadFixture();
+  return _fixtureCache;
+}
+// Resolve a live issue to its fixture ref: exact summary match first
+// (shuffled live keys still map right), positional seed-order second.
+function resolveFixtureRef(key, summary) {
+  const fx = cachedFixture();
+  const refs = Object.keys(fx.issues || {});
+  if (summary) {
+    const bySummary = refs.find((r) => (fx.issues[r] || {}).summary === summary);
+    if (bySummary) return bySummary;
+  }
+  if (refs.includes(key)) return key;
+  const m = /^([A-Z]+)-(\d+)$/.exec(key || '');
+  return m ? refs[parseInt(m[2], 10) - 1] || null : null;
+}
+
 function makeForgeAdapter(api, { asUser = false } = {}) {
   const asApp = asUser && typeof api.asUser === 'function' ? api.asUser() : api.asApp();
   const jira = (path, options) => asApp.requestJira(safeRoute(path, api), options);
@@ -161,35 +182,23 @@ function makeForgeAdapter(api, { asUser = false } = {}) {
       if (!r.ok) return null;
       return r.text();
     },
-    // Opt-in demo scenarios (F2): fixture contradiction/withdrawal/what-if
+    // Opt-in demo scenarios (F2/R1): fixture contradiction/withdrawal/what-if
     // attach live ONLY when PHYSIS_DEMO_SCENARIOS=1 (set per-environment at
     // deploy). Default off preserves the no-leak invariant — real issues
-    // never get demo claims. Live keys map to fixture refs via seed order
-    // (DEMO-1 created first = fixture DEMO-001), mirroring runSeed remapping.
-    getScenarios(key) {
+    // never get demo claims. Live→fixture mapping is by exact summary match
+    // first (robust to shuffled live keys); positional seed-order fallback
+    // second. Fixture loaded once per adapter (cached clone).
+    getScenarios(key, summary) {
       if (process.env.PHYSIS_DEMO_SCENARIOS !== '1') return null;
-      const { loadFixture } = require('./impact');
-      const fx = loadFixture();
-      const refs = Object.keys(fx.issues || {});
-      const idx = refs.indexOf(key) >= 0 ? refs.indexOf(key) : null;
-      const ref = idx != null ? refs[idx] : null;
-      // live key DEMO-N -> fixture ref at position N-1
-      const m = /^([A-Z]+)-(\d+)$/.exec(key || '');
-      const liveRef = m ? refs[parseInt(m[2], 10) - 1] : null;
-      const useRef = ref || liveRef;
-      if (!useRef || !fx.scenarios || !fx.scenarios[useRef]) return null;
-      return fx.scenarios[useRef];
+      const ref = resolveFixtureRef(key, summary);
+      if (!ref || !cachedFixture().scenarios || !cachedFixture().scenarios[ref]) return null;
+      return cachedFixture().scenarios[ref];
     },
-    getWhatif(key) {
+    getWhatif(key, summary) {
       if (process.env.PHYSIS_DEMO_SCENARIOS !== '1') return null;
-      const { loadFixture } = require('./impact');
-      const fx = loadFixture();
-      const refs = Object.keys(fx.issues || {});
-      const m = /^([A-Z]+)-(\d+)$/.exec(key || '');
-      const liveRef = m ? refs[parseInt(m[2], 10) - 1] : null;
-      const useRef = refs.includes(key) ? key : liveRef;
-      if (!useRef || !fx.whatif || !fx.whatif[useRef]) return null;
-      return fx.whatif[useRef];
+      const ref = resolveFixtureRef(key, summary);
+      if (!ref || !cachedFixture().whatif || !cachedFixture().whatif[ref]) return null;
+      return cachedFixture().whatif[ref];
     },
     // Runs the Rust core (WASM) over the fetched file contents. All analysis
     // happens in Rust; this adapter only supplies content and shapes the reply.
