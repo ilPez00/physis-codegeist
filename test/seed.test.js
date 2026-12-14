@@ -119,6 +119,25 @@ test('runSeed reuses existing issues by summary and skips duplicate links (R2)',
   assert.equal(res.created.links + res.skippedLinks.length, totalLinks, 'every link accounted for');
 });
 
+test('confluence mention edges resolve to expected live keys (V1 lock-in)', () => {
+  const fx = loadFixture();
+  const refs = Object.keys(fx.issues);
+  const liveOf = (ref) => `DEMO-${refs.indexOf(ref) + 1}`;
+  // Every mentioned ref exists in the fixture (no dangling page edges).
+  for (const c of fx.confluence) {
+    for (const m of c.mentions || []) {
+      assert.ok(m in fx.issues, `${c.title} mentions unknown ref ${m}`);
+    }
+  }
+  // Seed-order live keys for the currently mentioned refs (probed live:
+  // DEMO-1/4/5 hit their pages; DEMO-2/3 correctly have none).
+  assert.equal(liveOf('DEMO-001'), 'DEMO-1');
+  assert.equal(liveOf('DEMO-012'), 'DEMO-4');
+  assert.equal(liveOf('DEMO-014'), 'DEMO-5');
+  assert.equal(liveOf('DEMO-071'), 'DEMO-14');
+  assert.equal(liveOf('DEMO-077'), 'DEMO-15');
+});
+
 test('runSeed transitions non-To-Do fixtures, skips already-correct, gaps on failure (U1)', async () => {
   const fx = loadFixture();
   const transitionedTo = [];
