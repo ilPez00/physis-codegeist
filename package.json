@@ -12,7 +12,8 @@
     "demo:071": "node src/impact.js DEMO-071 --assert",
     "demo:no-physis": "node src/impact.js DEMO-001 --no-physis --assert",
     "demo:all": "node src/impact.js DEMO-001 --assert && node src/impact.js DEMO-071 --assert && node src/impact.js DEMO-001 --no-physis --assert",
-    "verify": "npm test && node wasm-core/test.js && npm run verify:panel"
+    "verify": "npm test && node wasm-core/test.js && npm run verify:panel",
+    "verify:all": "npm run verify && npm run demo:all"
   },
   "dependencies": {
     "@forge/api": "^8.5.0",
