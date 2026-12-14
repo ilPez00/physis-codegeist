@@ -25,6 +25,19 @@ test('view-model sections from DEMO-001', () => {
   assert.equal(vm.sections.length, 5, 'exactly five flat sections remain');
 });
 
+test('demoScenariosHidden reflects scenario presence (S2 hint gate)', () => {
+  const fx = loadFixture();
+  const withScenarios = toViewModel(buildPacket(fx, 'DEMO-001', { usePhysis: true }));
+  assert.equal(withScenarios.demoScenariosHidden, false, 'visible when scenarios attach');
+
+  const bare = toViewModel({
+    issue: { key: 'DEMO-1', summary: 'Rotate API tokens', status: 'To Do' },
+    linked: [], confluence: [], codePath: [], gaps: [], provenance: [],
+    scenarios: [], whatif: [],
+  });
+  assert.equal(bare.demoScenariosHidden, true, 'hidden when flag off / no scenarios');
+});
+
 test('view-model handles an empty/disabled packet', () => {
   const fx = loadFixture();
   const packet = buildPacket(fx, 'DEMO-001', { usePhysis: false });

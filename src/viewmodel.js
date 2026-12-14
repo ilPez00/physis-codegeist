@@ -45,6 +45,9 @@ function toViewModel(packet) {
     // Structured nodes for the panel to render as distinct cards.
     scenarioNodes: scenarioNodes(p.scenarios),
     whatifNodes: whatifNodes(p.whatif),
+    // S2: true when demo scenarios are absent (flag off) — panel hints on
+    // DEMO-* issues only, so judges know where the differentiators went.
+    demoScenariosHidden: !((p.scenarios && p.scenarios.length) || (p.whatif && p.whatif.length)),
   };
 }
 

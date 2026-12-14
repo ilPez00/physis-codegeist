@@ -194,6 +194,13 @@ const Panel = () => {
           </Stack>
         </Box>
       ) : null}
+
+      {vm.demoScenariosHidden && packet.issue && /^DEMO-/.test(packet.issue.key || '') ? (
+        <Text>
+          Demo scenarios hidden — set <Text weight="bold">PHYSIS_DEMO_SCENARIOS=1</Text> on the function
+          (see README Judge path).
+        </Text>
+      ) : null}
     </Stack>
   );
 };
