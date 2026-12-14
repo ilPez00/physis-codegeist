@@ -11,7 +11,8 @@
     "demo": "node src/impact.js DEMO-001 --assert",
     "demo:071": "node src/impact.js DEMO-071 --assert",
     "demo:no-physis": "node src/impact.js DEMO-001 --no-physis --assert",
-    "demo:all": "node src/impact.js DEMO-001 --assert && node src/impact.js DEMO-071 --assert && node src/impact.js DEMO-001 --no-physis --assert"
+    "demo:all": "node src/impact.js DEMO-001 --assert && node src/impact.js DEMO-071 --assert && node src/impact.js DEMO-001 --no-physis --assert",
+    "verify": "npm test && node wasm-core/test.js && npm run verify:panel"
   },
   "dependencies": {
     "@forge/api": "^8.5.0",
@@ -21,6 +22,7 @@
     "react": "^18.2.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "@babel/parser": "^7.29.14"
   }
 }

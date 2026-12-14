@@ -26,7 +26,10 @@ function loadParser() {
 
 const parser = loadParser();
 if (!parser) {
-  console.error('verify:panel: @babel/parser not found — cannot check the panel');
+  console.error(
+    'verify:panel: @babel/parser not found. Run `npm install` first, then re-run.\n' +
+      '  (If still missing after install: `npm install --save-dev @babel/parser`)'
+  );
   process.exit(1);
 }
 
