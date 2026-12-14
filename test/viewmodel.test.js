@@ -22,7 +22,8 @@ test('view-model sections from DEMO-001', () => {
   // flat sections too (previously each card appeared twice in the panel).
   assert.equal(byHeading['Scenarios'], undefined, 'no flat Scenarios section');
   assert.equal(byHeading['What if (counterfactual)'], undefined, 'no flat What-if section');
-  assert.equal(vm.sections.length, 5, 'exactly five flat sections remain');
+  assert.equal(vm.sections.length, 6, 'five evidence sections + depth-2 section');
+  assert.ok(Array.isArray(byHeading['Also affected (via direct links)']), 'depth-2 section present');
 });
 
 test('demoScenariosHidden reflects scenario presence (S2 hint gate)', () => {

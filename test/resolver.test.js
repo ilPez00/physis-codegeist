@@ -147,6 +147,28 @@ test('resolver and CLI produce the same scenario view', async () => {
   assert.equal(w.lost[0].status, 'LOST');
 });
 
+test('depth-2 transitive neighbours surface with via labels, cycles excluded', async () => {
+  // Synthetic chain A -> B -> C, B -> D, C -> A (cycle back to root).
+  const chain = {
+    'T-1': { summary: 'Root', status: 'To Do', components: [], links: [{ key: 'T-2', type: 'BLOCKS' }] },
+    'T-2': { summary: 'Mid', status: 'In Progress', components: [], links: [{ key: 'T-3', type: 'BLOCKS' }, { key: 'T-4', type: 'RELATES TO' }] },
+    'T-3': { summary: 'Leaf', status: 'Done', components: [], links: [{ key: 'T-1', type: 'IS BLOCKED BY' }] },
+    'T-4': { summary: 'Side', status: 'To Do', components: [], links: [] },
+  };
+  const api = {
+    getIssue: async (k) => chain[k] || null,
+    getConfluenceMentions: async () => [],
+    getCommits: async () => [],
+    getFileContent: async () => null,
+    physisContext: async () => ({ analysis: { nodes: [], edges: [] }, unindexed: [] }),
+  };
+  const p = await getImpactData(api, 'T-1', { usePhysis: true });
+  assert.deepEqual(p.linked.map((l) => l.key), ['T-2'], 'direct only');
+  assert.deepEqual(p.indirect.map((l) => l.key), ['T-3', 'T-4'], 'depth-2 sorted, cycle to root excluded');
+  assert.deepEqual(p.indirect[0].via, ['T-2']);
+  assert.equal(p.indirect[0].summary, 'Leaf');
+});
+
 // Without the optional getScenarios, a live adapter must not attach demo claims.
 test('live adapter without getScenarios returns no scenarios', async () => {
   const fx = loadFixture();

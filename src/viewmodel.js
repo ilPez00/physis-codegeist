@@ -17,6 +17,12 @@ function toViewModel(packet) {
         ),
       },
       {
+        heading: 'Also affected (via direct links)',
+        items: (p.indirect || []).map(
+          (l) => `${l.key} (via ${l.via.join(', ')}) — ${l.summary} [${l.status}]`
+        ),
+      },
+      {
         heading: 'Confluence',
         items: (p.confluence || []).map(
           (c) => `${c.space}/${c.title} (updated ${c.updated})`

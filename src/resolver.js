@@ -23,6 +23,23 @@ async function getImpactData(api, key, { usePhysis = true, jiraAt } = {}) {
   for (const l of issue.links || []) {
     if (!issues[l.key]) issues[l.key] = await api.getIssue(l.key);
   }
+  // Depth-2 (transitive): one more hop through each direct link — "also
+  // affected" beyond Jira's own first-degree panel. Bounded blast radius:
+  // depth 2, fan-out capped, deduped; buildPacket labels via-keys so cycles
+  // and direct neighbours never double-count.
+  const indirectVia = {};
+  const directKeys = new Set(Object.keys(issues));
+  for (const directKey of [...directKeys].filter((k) => k !== key)) {
+    const direct = issues[directKey];
+    for (const l of (direct && direct.links) || []) {
+      if (directKeys.has(l.key) || l.key === key) continue;
+      if (!indirectVia[l.key]) indirectVia[l.key] = [];
+      if (!indirectVia[l.key].includes(directKey)) indirectVia[l.key].push(directKey);
+    }
+  }
+  for (const indKey of Object.keys(indirectVia).slice(0, 20)) {
+    if (!issues[indKey]) issues[indKey] = await api.getIssue(indKey);
+  }
 
   const linkedKeys = Object.keys(issues);
   const terms = [
@@ -72,6 +89,7 @@ async function getImpactData(api, key, { usePhysis = true, jiraAt } = {}) {
     commits,
     analysis,
     unindexed,
+    indirectVia,
     scenarios: scenarios ? { [key]: scenarios } : undefined,
     whatifOverride,
   };

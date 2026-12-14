@@ -47,6 +47,34 @@ function buildPacket(fx, key, { usePhysis, jiraAt = '2026-12-15T14:22:00Z', anal
   });
 
   const linkedKeys = new Set([key, ...linked.map((l) => l.key)]);
+
+  // Depth-2 transitive neighbours ("also affected"): issues reachable via
+  // exactly one direct link, excluding self/direct. Live path supplies
+  // `indirectVia` (resolver BFS); offline derives it from fixture links.
+  let indirectVia = fx.indirectVia;
+  if (!indirectVia) {
+    indirectVia = {};
+    for (const l of linked) {
+      const viaIssue = fx.issues[l.key];
+      for (const l2 of (viaIssue && viaIssue.links) || []) {
+        if (linkedKeys.has(l2.key)) continue;
+        (indirectVia[l2.key] = indirectVia[l2.key] || []).push(l.key);
+      }
+    }
+    for (const k of Object.keys(indirectVia)) indirectVia[k] = [...new Set(indirectVia[k])];
+  }
+  const indirect = Object.entries(indirectVia)
+    .filter(([k]) => !linkedKeys.has(k))
+    .map(([k, via]) => {
+      const other = fx.issues[k];
+      return {
+        key: k,
+        via,
+        summary: other ? other.summary : '(not found)',
+        status: other ? other.status : '?',
+      };
+    })
+    .sort((a, b) => a.key.localeCompare(b.key));
   const confluence = (fx.confluence || []).filter((c) =>
     c.mentions.some((m) => linkedKeys.has(m))
   );
@@ -122,6 +150,7 @@ function buildPacket(fx, key, { usePhysis, jiraAt = '2026-12-15T14:22:00Z', anal
   const base = {
     issue: { key, summary: issue.summary, status: issue.status },
     linked,
+    indirect,
     confluence,
     codePath,
     gaps,
@@ -170,6 +199,12 @@ function render(p) {
   if (p.linked.length === 0) out.push('  (none)');
   for (const l of p.linked) {
     out.push(`  - ${l.key} (${l.type}) — ${l.summary} [${l.status}]`);
+  }
+  out.push('');
+  out.push(`ALSO AFFECTED (depth-2, via direct links)`);
+  if (!p.indirect || p.indirect.length === 0) out.push('  (none)');
+  for (const l of p.indirect || []) {
+    out.push(`  - ${l.key} (via ${l.via.join(', ')}) — ${l.summary} [${l.status}]`);
   }
   out.push('');
   out.push(`CONFLUENCE`);
