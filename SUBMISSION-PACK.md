@@ -17,9 +17,10 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
 - Per-issue analysis parity: offline CLI and live resolver return deep-equal
   `codePath`, `scenarios`, `gaps`, `linked`, `confluence`, and what-if results.
 - `npm run verify:panel` passes (parse + export contract) once deps installed.
-- Live (2026-12-14): app v3.9.0+ deployed; `seedDemo` created 15 DEMO issues
-  live; `getImpact DEMO-1` HTTP 200 with 3 linked issues. Panel reads run
-  as the viewing user (F1); demo scenarios opt-in via `PHYSIS_DEMO_SCENARIOS=1` (F2).
+- Live (2026-12-14): app v3.13.0 deployed; panel Seed demo created 15 DEMO
+  issues idempotently live; `getImpact DEMO-1` HTTP 200 with 3 linked issues.
+  Panel reads run as the viewing user (F1); demo scenarios opt-in via
+  `PHYSIS_DEMO_SCENARIOS=1` (F2, panel hints when hidden on DEMO issues).
 
 ## 2. Honest limits (labelled, not hidden)
 
@@ -32,14 +33,16 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
   development environment on 2026-12-14 (`forge lint` clean) and installed on
   demo site `one-atlas-fodo.atlassian.net` (Jira + Confluence). The Rust/WASM
   core ships inlined (base64) behind a static require, since Forge does not
-  bundle loose `.wasm` files; offline gate green (49/49, WASM OK). Live proof:
-  `seedDemo` created 15 DEMO issues + links in Jira; `getImpact` on DEMO-1
-  returns the linked packet (3 links) with explicit gaps.
+  bundle loose `.wasm` files; offline gate green (51/51, WASM OK). Live proof:
+  panel Seed demo created 15 DEMO issues + links in Jira (re-seed reuses by
+  summary, 0 duplicates); `getImpact` on DEMO-1 returns the linked packet
+  (3 links) with explicit gaps. The dev webtrigger was removed in the final
+  build (round 2 R6) — panel + Rovo tools only.
 - **Confluence identity (measured, F1):** as-app CQL and content listing
   returned empty on the demo site while as-user CQL found the pages.
-  Panel/Rovo reads now run `asUser()` (the viewing user); seed/webtrigger
-  remain as-app (no user context). Where evidence is still absent it is a
-  labelled gap, never hidden. Seeded OPS/SEC spaces/pages were created via
+  Panel/Rovo reads now run `asUser()` (the viewing user); panel seeding runs
+  in panel context. Where evidence is still absent it is a labelled gap,
+  never hidden. Seeded OPS/SEC spaces/pages were created via
   API token as the user.
 - **Demo scenarios opt-in (F2):** contradiction/withdrawal/what-if attach
   live only with `PHYSIS_DEMO_SCENARIOS=1` (per-environment at deploy);

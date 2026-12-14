@@ -212,13 +212,13 @@ Done and verified (`npm test` 51/51, `wasm-core/test.js` WASM OK, all three demo
   disclosure, retraction receipt, Devpost copy, 5-minute video script.
 
 - **W9 done (2026-12-14).** App `35d1adc9…` deployed to development
-  (v3.9.0+, `forge lint` clean) and installed on
-  `one-atlas-fodo.atlassian.net`; `seedDemo` created 15 DEMO issues + links
-  live; `getImpact` returns linked packets. WASM ships inlined for Forge
-  bundling. Fixes pass (F1 as-user panel reads, F2 opt-in demo scenarios
-  `PHYSIS_DEMO_SCENARIOS=1`, F4/F5 deploy.sh + template tidy) keep the gate
-  at 49/49. Live limits, labelled: Confluence as-app empty (panel now
-  as-user), Bitbucket scope excluded (workspace-vs-site) → explicit gap.
+  (v3.13.0 current, `forge lint` clean) and installed on
+  `one-atlas-fodo.atlassian.net`; panel Seed demo created 15 DEMO issues +
+  links live; `getImpact` returns linked packets. WASM ships inlined for
+  Forge bundling. Fixes pass (F1 as-user panel reads, F2 opt-in demo
+  scenarios `PHYSIS_DEMO_SCENARIOS=1`, F4/F5 deploy.sh + template tidy)
+  keep the gate at 51/51. Live limits, labelled: Confluence as-app empty
+  (panel now as-user), Bitbucket scope excluded (workspace-vs-site) → gap.
 - **Round-2 audit fixes (2026-12-14).** R1 summary-based scenario mapping
   (robust to shuffled live keys) + cached fixture; R2 search-first
   idempotent seed via enhanced JQL (`POST /rest/api/3/search/jql`, probed

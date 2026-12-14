@@ -10,12 +10,14 @@ grounded in evidence.
 
 ## Status: deployed + live-verified (2026-12-14)
 
-The Forge app (`35d1adc9…`, v3.9.0+) is deployed to the development
+The Forge app (`35d1adc9…`, v3.13.0) is deployed to the development
 environment and installed on the demo site
-`one-atlas-fodo.atlassian.net` (Jira + Confluence). `seedDemo` created the
-15-issue DEMO project live; `getImpact` returns the linked packet with
-explicit gaps. The offline path remains the judge-reproducible proof
-(`npm ci && npm run verify` → 49/49).
+`one-atlas-fodo.atlassian.net` (Jira + Confluence). The panel's **Seed demo**
+button created the 15-issue DEMO project live (idempotent: re-clicks reuse
+by summary); `getImpact` returns the linked packet with explicit gaps. The
+temporary dev webtrigger was removed before submit — panel + Rovo tools only.
+The offline path remains the judge-reproducible proof
+(`npm ci && npm run verify` → 51/51).
 
 | Piece | State |
 |---|---|
@@ -84,8 +86,8 @@ which is the Codegeist gate that proves this is not pure link traversal.
 | ≥1 evidence-gap notice | ✅ (`auth/middleware.rs` unindexed) |
 | Removing physis-core changes output | ✅ (`--no-physis`) |
 | Provenance (source + timestamp) per fact | ✅ |
-| Judge installs on their own dev Jira | ✅ deployed v3.9.0+ on demo site (see Judge path) |
-| Seeded fixture loads without intervention | ✅ `seedDemo` ran live (15 issues + links) |
+| Judge installs on their own dev Jira | ✅ deployed v3.13.0 on demo site (see Judge path) |
+| Seeded fixture loads without intervention | ✅ panel Seed demo button (15 issues + links, idempotent) |
 
 ---
 
@@ -145,15 +147,17 @@ Live file contents need a configured Bitbucket repo (see scope note above).
 
 ## Judge path (10 minutes)
 
-Offline (no account): `npm ci && npm run verify` → 49/49, WASM OK, panel OK;
+Offline (no account): `npm ci && npm run verify` → 51/51, WASM OK, panel OK;
 then the three `demo` commands above (base, contradiction/withdrawal
 scenarios, what-if). This is the full differentiator story.
 
-Live (dev site): `forge login`, inject the real app id into `manifest.yml`
-if still placeholder, set `PHYSIS_DEMO_SCENARIOS=1` on the function to show
-demo scenarios (default off = clean packet), then
-`scripts/deploy.sh` (lint + deploy + install/upgrade commands), seed via
-`seedDemo`, open DEMO-1 → Physis Impact panel. Panel reads run as the
+Live (dev site): `forge login`, export `FORGE_APP_ID` (deploy.sh injects it
+and restores the placeholder — never commit the real ARI), set
+`PHYSIS_DEMO_SCENARIOS=1` on the function to show demo scenarios (default
+off = clean packet; the panel hints when hidden on DEMO issues), then
+`scripts/deploy.sh` (lint + deploy + install/upgrade commands). Open any
+issue → **Seed demo** button (creates DEMO idempotently; re-clicks reuse
+by summary) → open DEMO-1 → Physis Impact panel. Panel reads run as the
 viewing user; expect Confluence evidence there, Bitbucket as an explicit gap.
 
 ---
