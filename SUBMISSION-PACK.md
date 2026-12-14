@@ -54,9 +54,16 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
   (`verify:panel`). Attempted 2026-12-14 with agent-browser using a copied
   logged-in Chromium profile: SSO completed and DEMO-1 rendered correctly
   (links, statuses, component), but the Forge panel iframe never mounted
-  (0 iframes; no JS errors) despite a lint-clean manifest and Up-to-date
-  installs — likely a view/placement issue in this Jira layout. First
-  interactive pass (panel mount, hint, Seed/Refresh) is a judge-time check.
+  (0 iframes; no JS errors; zero resolver invocations in `forge logs`).
+  Diagnosis: manifest is lint-clean (`jira:issuePanel`, `render: native`),
+  installs show development Up-to-date (Jira+Confluence), yet Jira does not
+  instantiate the module in either issue view — consistent with the panel
+  section not being placed in this instance's issue layout (admin UI
+  operation; no REST endpoint found). To close: add the Physis Impact
+  section to the DEMO issue layout (Jira Settings → Issues → Layouts /
+  project Configure), then the first interactive pass (hint, Seed/Refresh,
+  links) is a judge-time check. The resolver/tools path behind the panel
+  is proven live and unaffected.
 - **Seeded statuses match the fixture (round 5):** seed transitions
   In Progress/Done issues (locale-proof: status ids 3/10002 + en/it
   name fallbacks); live DEMO distribution verified 8 To Do / 4 In
