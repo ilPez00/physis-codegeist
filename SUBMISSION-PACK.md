@@ -46,7 +46,12 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
   API token as the user.
 - **Demo scenarios opt-in (F2):** contradiction/withdrawal/what-if attach
   live only with `PHYSIS_DEMO_SCENARIOS=1` (per-environment at deploy);
-  default off preserves the no-leak invariant for real issues.
+  default off preserves the no-leak invariant for real issues. The panel
+  hints when scenarios are hidden on DEMO issues.
+- **Panel click-through unverified in browser:** resolver, seed idempotency,
+  and scenario attach were proven live (pre-removal trigger + REST smoke);
+  the panel JSX (hint, Seed/Refresh buttons, links) is parse-verified only
+  (`verify:panel`). First browser pass is a judge-time check.
 - **Teamwork Graph preview constraint** — one preview surfaced by the fixture;
   documented as a constraint, not a bug fixed.
 
