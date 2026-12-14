@@ -49,15 +49,22 @@ test('parseChanges takes new then old path', () => {
   );
 });
 
-test('parseConfluence maps title/space/updated', () => {
+test('parseConfluence maps title/space/updated/url', () => {
   const j = {
     results: [
-      { title: 'Policy', resultGlobalContainer: { title: 'SEC' }, lastModified: '2026-12-10T09:00:00Z' },
-      { content: { title: 'Runbook', space: { key: 'OPS' } } },
+      {
+        title: 'Policy',
+        resultGlobalContainer: { title: 'SEC' },
+        lastModified: '2026-12-10T09:00:00Z',
+        _links: { webui: '/spaces/SEC/pages/123/Policy' },
+      },
+      { content: { title: 'Runbook', space: { key: 'OPS' }, _links: { webui: '/spaces/OPS/pages/456/Runbook' } } },
+      { title: 'NoLink', resultGlobalContainer: { title: 'OPS' } },
     ],
   };
   assert.deepEqual(atl.parseConfluence(j, 'DEMO-012'), [
-    { title: 'Policy', space: 'SEC', mentions: ['DEMO-012'], updated: '2026-12-10T09:00:00Z' },
-    { title: 'Runbook', space: 'OPS', mentions: ['DEMO-012'], updated: 'unknown' },
+    { title: 'Policy', space: 'SEC', url: '/spaces/SEC/pages/123/Policy', mentions: ['DEMO-012'], updated: '2026-12-10T09:00:00Z' },
+    { title: 'Runbook', space: 'OPS', url: '/spaces/OPS/pages/456/Runbook', mentions: ['DEMO-012'], updated: 'unknown' },
+    { title: 'NoLink', space: 'OPS', url: null, mentions: ['DEMO-012'], updated: 'unknown' },
   ]);
 });

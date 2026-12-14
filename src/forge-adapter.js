@@ -140,6 +140,7 @@ function makeForgeAdapter(api, { asUser = false } = {}) {
               out.push({
                 title: c.title || '(untitled)',
                 space: spaceKey,
+                url: (c._links && c._links.webui) || null,
                 mentions: [keys[0] || hit],
                 updated:
                   (c.history && c.history.lastUpdated && c.history.lastUpdated.when) ||

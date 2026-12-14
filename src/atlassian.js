@@ -63,18 +63,23 @@ function confluenceSearchPath(issueKey) {
 
 function parseConfluence(json, issueKey) {
   const results = (json && json.results) || [];
-  return results.map((r) => ({
-    title: r.title || (r.content && r.content.title) || '(untitled)',
-    space:
-      (r.resultGlobalContainer && r.resultGlobalContainer.title) ||
-      (r.content && r.content.space && r.content.space.key) ||
-      '?',
-    mentions: [issueKey],
-    updated:
-      r.lastModified ||
-      (r.content && r.content.history && r.content.history.lastUpdated && r.content.history.lastUpdated.when) ||
-      'unknown',
-  }));
+  return results.map((r) => {
+    const webui =
+      (r._links && r._links.webui) || (r.content && r.content._links && r.content._links.webui) || null;
+    return {
+      title: r.title || (r.content && r.content.title) || '(untitled)',
+      space:
+        (r.resultGlobalContainer && r.resultGlobalContainer.title) ||
+        (r.content && r.content.space && r.content.space.key) ||
+        '?',
+      url: webui,
+      mentions: [issueKey],
+      updated:
+        r.lastModified ||
+        (r.content && r.content.history && r.content.history.lastUpdated && r.content.history.lastUpdated.when) ||
+        'unknown',
+    };
+  });
 }
 
 module.exports = {

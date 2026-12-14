@@ -24,9 +24,12 @@ function toViewModel(packet) {
       },
       {
         heading: 'Confluence',
-        items: (p.confluence || []).map(
-          (c) => `${c.space}/${c.title} (updated ${c.updated})`
-        ),
+        // Structured items so the panel can link titles (url may be null
+        // offline/fixtures — panel falls back to plain text).
+        items: (p.confluence || []).map((c) => ({
+          text: `${c.space}/${c.title} (updated ${c.updated})`,
+          url: c.url || null,
+        })),
       },
       {
         heading: 'Code path',

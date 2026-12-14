@@ -89,13 +89,27 @@ const LinkedText = ({ text }) => {
   );
 };
 
+// Structured items (Confluence) link their text when a url is present;
+// plain strings go through the issue-key linkifier.
+const SectionItem = ({ item }) => {
+  if (item && typeof item === 'object' && item.url) {
+    return (
+      <Text>
+        <Link href={item.url}>{item.text}</Link>
+      </Text>
+    );
+  }
+  const text = typeof item === 'string' ? item : (item && item.text) || JSON.stringify(item);
+  return <LinkedText text={text} />;
+};
+
 const Section = ({ heading, items }) => (
   <Box>
     <Heading size="small">{heading}</Heading>
     {items.length === 0 ? (
       <Text>— none</Text>
     ) : (
-      items.map((item, i) => <LinkedText key={i} text={typeof item === 'string' ? item : JSON.stringify(item)} />)
+      items.map((item, i) => <SectionItem key={i} item={item} />)
     )}
   </Box>
 );

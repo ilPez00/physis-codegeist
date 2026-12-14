@@ -14,6 +14,10 @@ test('view-model sections from DEMO-001', () => {
 
   assert.equal(byHeading['Directly linked'].length, 3);
   assert.ok(byHeading['Confluence'].length >= 1, 'at least one Confluence page');
+  assert.ok(
+    byHeading['Confluence'].every((c) => typeof c.text === 'string' && 'url' in c),
+    'confluence items are structured {text,url} for panel links'
+  );
   assert.ok(byHeading['Code path'].length >= 1, 'at least one code file');
   assert.ok(byHeading['Code path'][0].includes('coherence'), 'code path shows coherence');
   assert.ok(byHeading['Evidence gaps'].some((g) => /middleware/.test(g)), 'middleware gap');

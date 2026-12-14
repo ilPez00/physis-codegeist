@@ -157,5 +157,5 @@ test('getConfluenceMentions parses and dedupes across keys', async () => {
   const api = fakeApi({ confluence: { [p1]: json(page), [p2]: json(page) } });
   const out = await makeForgeAdapter(api).getConfluenceMentions(['DEMO-001', 'DEMO-014']);
   assert.equal(out.length, 1, 'same page from two keys is deduped');
-  assert.deepEqual(out[0], { title: 'Runbook', space: 'OPS', mentions: ['DEMO-001'], updated: 'x' });
+  assert.deepEqual(out[0], { title: 'Runbook', space: 'OPS', url: null, mentions: ['DEMO-001'], updated: 'x' });
 });
