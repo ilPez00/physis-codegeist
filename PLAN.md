@@ -179,7 +179,7 @@ keep W9 as post-deadline work.
 
 ## 6. Status (2026-12-13, after this build)
 
-Done and verified (`npm test` 55/55, `wasm-core/test.js` WASM OK, all three demo issues pass
+Done and verified (`npm test` 56/56, `wasm-core/test.js` WASM OK, all three demo issues pass
 `--assert` with physis on and off):
 
 - **W1 fixture fixed.** `auth/middleware.rs` is deliberately in `unindexed` (the surfaced gap),
@@ -212,24 +212,24 @@ Done and verified (`npm test` 55/55, `wasm-core/test.js` WASM OK, all three demo
   disclosure, retraction receipt, Devpost copy, 5-minute video script.
 
 - **W9 done (2026-12-14).** App `35d1adc9…` deployed to development
-  (v3.15.0 current, `forge lint` clean) and installed on
+  (v3.16.0 current, `forge lint` clean) and installed on
   `one-atlas-fodo.atlassian.net`; panel Seed demo created 15 DEMO issues +
   links live; `getImpact` returns linked packets. WASM ships inlined for
   Forge bundling. Fixes pass (F1 as-user panel reads, F2 opt-in demo
   scenarios `PHYSIS_DEMO_SCENARIOS=1`, F4/F5 deploy.sh + template tidy)
-  keep the gate at 55/55. Live limits, labelled: Confluence as-app empty
+  keep the gate at 56/56. Live limits, labelled: Confluence as-app empty
   (panel now as-user), Bitbucket scope excluded (workspace-vs-site) → gap.
 - **Round-2 audit fixes (2026-12-14).** R1 summary-based scenario mapping
   (robust to shuffled live keys) + cached fixture; R2 search-first
   idempotent seed via enhanced JQL (`POST /rest/api/3/search/jql`, probed
   live 200; old search 410s); R3 panel dedupe (no double render), links,
   Refresh + Seed demo buttons; R4 deploy.sh injects `FORGE_APP_ID` and
-  restores the placeholder. Gate 55/55. Webtrigger removed in the final
+  restores the placeholder. Gate 56/56. Webtrigger removed in the final
   build (R6) — panel + Rovo tools only.
 - **Rounds 3–8 (2026-12-14): steady state.** Audit loop found and fixed
   docs lag, panel dedupe/links/hint, seed idempotency + status
   transitions, mention lock-in, webtrigger removal. Live fidelity exact
-  (statuses 8/4/3, mentions per fixture); gate 55/55 (v3.15.0). No new
+  (statuses 8/4/3, mentions per fixture); gate 56/56 (v3.16.0). No new
   rounds until something drifts — reopen on: version/count changes,
   site changes, or a browser click-through check.
 
