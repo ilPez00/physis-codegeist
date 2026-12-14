@@ -179,7 +179,7 @@ keep W9 as post-deadline work.
 
 ## 6. Status (2026-12-13, after this build)
 
-Done and verified (`npm test` 54/54, `wasm-core/test.js` WASM OK, all three demo issues pass
+Done and verified (`npm test` 55/55, `wasm-core/test.js` WASM OK, all three demo issues pass
 `--assert` with physis on and off):
 
 - **W1 fixture fixed.** `auth/middleware.rs` is deliberately in `unindexed` (the surfaced gap),
@@ -217,14 +217,14 @@ Done and verified (`npm test` 54/54, `wasm-core/test.js` WASM OK, all three demo
   links live; `getImpact` returns linked packets. WASM ships inlined for
   Forge bundling. Fixes pass (F1 as-user panel reads, F2 opt-in demo
   scenarios `PHYSIS_DEMO_SCENARIOS=1`, F4/F5 deploy.sh + template tidy)
-  keep the gate at 54/54. Live limits, labelled: Confluence as-app empty
+  keep the gate at 55/55. Live limits, labelled: Confluence as-app empty
   (panel now as-user), Bitbucket scope excluded (workspace-vs-site) → gap.
 - **Round-2 audit fixes (2026-12-14).** R1 summary-based scenario mapping
   (robust to shuffled live keys) + cached fixture; R2 search-first
   idempotent seed via enhanced JQL (`POST /rest/api/3/search/jql`, probed
   live 200; old search 410s); R3 panel dedupe (no double render), links,
   Refresh + Seed demo buttons; R4 deploy.sh injects `FORGE_APP_ID` and
-  restores the placeholder. Gate 54/54. Webtrigger removed in the final
+  restores the placeholder. Gate 55/55. Webtrigger removed in the final
   build (R6) — panel + Rovo tools only.
 
 Run: `npm test` · `node src/impact.js DEMO-001 --assert` · `node src/impact.js DEMO-071 --assert`

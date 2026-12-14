@@ -1,17 +1,17 @@
 # W8 submission pack — Codegeist (Physis Impact)
 
 All claims below are reproducible from `~/dev/hackmaxx/submissions/codegeist`
-(or the standalone `ilPez00/physis-codegeist`, 54/54 tests).
+(or the standalone `ilPez00/physis-codegeist`, 55/55 tests).
 
 ## 1. Measured numbers (reproducible)
 
 ```bash
-npm test                                  # 54/54 passing
+npm test                                  # 55/55 passing
 node wasm-core/test.js                    # WASM OK
 npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis: All gates passed.
 ```
 
-- 54/54 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in, panel dedupe, seed reuse).
+- 55/55 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in, panel dedupe, seed reuse).
 - WASM core `analyze()` OK; all three demo scenarios pass `--assert` with physis
   on and off.
 - Per-issue analysis parity: offline CLI and live resolver return deep-equal
@@ -33,7 +33,7 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
   development environment on 2026-12-14 (`forge lint` clean) and installed on
   demo site `one-atlas-fodo.atlassian.net` (Jira + Confluence). The Rust/WASM
   core ships inlined (base64) behind a static require, since Forge does not
-  bundle loose `.wasm` files; offline gate green (54/54, WASM OK). Live proof:
+  bundle loose `.wasm` files; offline gate green (55/55, WASM OK). Live proof:
   panel Seed demo created 15 DEMO issues + links in Jira (re-seed reuses by
   summary, 0 duplicates); `getImpact` on DEMO-1 returns the linked packet
   (3 links) with explicit gaps. The dev webtrigger was removed in the final
@@ -102,4 +102,4 @@ DISPUTED, both assertions, no winner. Say: we do not pick.
 3:30–4:30 — What-if: "index the gap" → file enters code path; "withdraw obs-0141"
 → LOST dependents. Emphasize read-only, base intact.
 4:30–5:00 — One-line B framing: four lenses, one model, one evidence base. End on
-the 54/54 + demo gates.
+the 55/55 + demo gates.

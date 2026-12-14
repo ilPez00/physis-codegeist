@@ -17,7 +17,7 @@ button created the 15-issue DEMO project live (idempotent: re-clicks reuse
 by summary); `getImpact` returns the linked packet with explicit gaps. The
 temporary dev webtrigger was removed before submit — panel + Rovo tools only.
 The offline path remains the judge-reproducible proof
-(`npm ci && npm run verify` → 54/54).
+(`npm ci && npm run verify` → 55/55).
 
 | Piece | State |
 |---|---|
@@ -147,7 +147,7 @@ Live file contents need a configured Bitbucket repo (see scope note above).
 
 ## Judge path (10 minutes)
 
-Offline (no account): `npm ci && npm run verify` → 54/54, WASM OK, panel OK;
+Offline (no account): `npm ci && npm run verify` → 55/55, WASM OK, panel OK;
 then the three `demo` commands above (base, contradiction/withdrawal
 scenarios, what-if). This is the full differentiator story.
 
