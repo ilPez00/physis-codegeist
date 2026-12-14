@@ -35,14 +35,14 @@ The offline path remains the judge-reproducible proof
 | Deploy to dev Jira site | ✅ development env, demo site installed |
 | Rovo / MCP bonus surface | ✅ 4 tools declared (`rovo:agent` + `action:` modules) |
 
-Tests: `npm test` → 49 passing (`node --test test/*.test.js`).
+Tests: `npm test` → 55 passing (`node --test test/*.test.js`).
 
 ---
 
 ## Run it (no Atlassian account needed)
 
 ```bash
-npm test                                       # 49 tests: fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in
+npm test                                       # 55 tests: fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in, seed reuse/transitions, mention lock-in
 node src/impact.js DEMO-001 --assert            # full evidence packet + gates
 node src/impact.js DEMO-071 --assert            # second, fully-evidenced issue (no gap expected)
 node src/impact.js DEMO-001 --no-physis --assert  # physis off: explicit disabled gap

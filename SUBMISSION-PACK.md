@@ -11,7 +11,7 @@ node wasm-core/test.js                    # WASM OK
 npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis: All gates passed.
 ```
 
-- 55/55 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in, panel dedupe, seed reuse).
+- 55/55 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in, summary mapping, panel dedupe, seed reuse + status transitions, mention lock-in).
 - WASM core `analyze()` OK; all three demo scenarios pass `--assert` with physis
   on and off.
 - Per-issue analysis parity: offline CLI and live resolver return deep-equal
