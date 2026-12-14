@@ -22,7 +22,10 @@ function loadFixture() {
   // fixture/demo.json read fails at runtime (ENOENT in the live handler).
   // Disk fallback keeps local CLI/tests working from fixture/demo.json.
   try {
-    return require('./fixture-data');
+    // Deep clone: require caches the module object, and callers/tests mutate
+    // the returned fixture (e.g. seed tests push links) — shared state must
+    // not leak between calls.
+    return JSON.parse(JSON.stringify(require('./fixture-data')));
   } catch {
     const p = path.join(__dirname, '..', 'fixture', 'demo.json');
     return JSON.parse(fs.readFileSync(p, 'utf8'));
