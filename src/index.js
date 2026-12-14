@@ -61,3 +61,40 @@ for (const name of ['physis_impact', 'physis_contradict', 'physis_scenario', 'ph
 resolver.define('seedDemo', async () => runSeed(adapter(), loadFixture()));
 
 exports.handler = resolver.getDefinitions();
+
+// Webtrigger entry (authenticated): lets an operator seed/verify the demo
+// from outside Jira. The event body carries {action, payload}; actions reuse
+// the same handlers as the panel/tools above — no second implementation.
+async function webtriggerHandler(event) {
+  let body = {};
+  try {
+    body = typeof event.body === 'string' ? JSON.parse(event.body) : (event.body || event.payload || {});
+  } catch {
+    body = {};
+  }
+  if (body && typeof body === 'object' && body.payload && body.action === undefined) {
+    body = body.payload;
+  }
+  const action = body && body.action;
+  const payload = (body && body.payload) || {};
+  try {
+    if (action === 'seedDemo') {
+      const result = await runSeed(adapter(), loadFixture());
+      return { statusCode: 200, body: JSON.stringify(result) };
+    }
+    if (action === 'getImpact') {
+      const key = payload.issueKey || payload.issue_key;
+      if (!key) return { statusCode: 400, body: JSON.stringify({ error: 'issueKey required' }) };
+      const result = await getImpactData(adapter(), key, {
+        usePhysis: true,
+        jiraAt: new Date().toISOString(),
+      });
+      return { statusCode: 200, body: JSON.stringify(result) };
+    }
+    return { statusCode: 400, body: JSON.stringify({ error: 'unknown action', action: action || null }) };
+  } catch (e) {
+    return { statusCode: 500, body: JSON.stringify({ error: String(e && e.message ? e.message : e) }) };
+  }
+}
+
+exports.webtriggerHandler = webtriggerHandler;

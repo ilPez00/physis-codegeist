@@ -16,6 +16,12 @@ modules:
   function:
     - key: resolver
       handler: index.handler
+    - key: webtrigger
+      handler: index.webtriggerHandler
+  webtrigger:
+    - key: impact-webtrigger
+      function: webtrigger
+      returnInvocationId: true
   rovo:agent:
     - key: physis-impact-agent
       name: Physis Impact
