@@ -147,7 +147,7 @@ Done when: a fresh checkout with only `npm install` (offline CLI path) or a dev 
 can reproduce the demo, and both paths are documented.
 
 ### W8 — Submission pack
-- Devpost: one paragraph on A, one on B, the measured numbers from this repo (37/37 tests,
+- Devpost: one paragraph on A, one on B, the measured numbers from this repo (47/47 tests,
   gate output, wasm result, retraction receipt reference), honest limits (live Bitbucket
   unverified, `.wasm`-in-Forge pending deploy, Teamwork Graph preview constraint).
 - 5-minute video script: base issue → contradiction → retract → what-if → merge proposal with
@@ -179,7 +179,7 @@ keep W9 as post-deadline work.
 
 ## 6. Status (2026-12-13, after this build)
 
-Done and verified (`npm test` 37/37, `wasm-core/test.js` WASM OK, all three demo issues pass
+Done and verified (`npm test` 47/47, `wasm-core/test.js` WASM OK, all three demo issues pass
 `--assert` with physis on and off):
 
 - **W1 fixture fixed.** `auth/middleware.rs` is deliberately in `unindexed` (the surfaced gap),

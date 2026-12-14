@@ -36,7 +36,7 @@ Tests: `npm test` → 20 passing (`node --test test/*.test.js`).
 ## Run it (no Atlassian account needed)
 
 ```bash
-npm test                                       # 37 tests: fixtures, gates, scenarios, what-if, resolver parity
+npm test                                       # 47 tests: fixtures, gates, scenarios, what-if, resolver parity, Rovo tools
 node src/impact.js DEMO-001 --assert            # full evidence packet + gates
 node src/impact.js DEMO-071 --assert            # second, fully-evidenced issue (no gap expected)
 node src/impact.js DEMO-001 --no-physis --assert  # physis off: explicit disabled gap
