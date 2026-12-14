@@ -3,11 +3,30 @@
 // Takes `api` as an argument so it can be unit-tested with a mock and so
 // resolver.js never imports Forge directly.
 const atl = require('./atlassian');
+// Forge 16 requires fetch routes built with the `route` tagged template from
+// @forge/api; raw path strings are rejected at runtime ("You must create your
+// route using the 'route' export"). Wrap the path as a trusted route when the
+// export is present; mocks in unit tests only implement asApp().request* and
+// receive plain strings, which they already handle.
+let routeFn = null;
+try {
+  routeFn = require('@forge/api').route || null;
+} catch {
+  routeFn = null;
+}
+function safeRoute(path) {
+  if (!routeFn) return path;
+  try {
+    return routeFn`${path}`;
+  } catch {
+    return path;
+  }
+}
 function makeForgeAdapter(api) {
   const asApp = api.asApp();
-  const jira = (path, options) => asApp.requestJira(path, options);
-  const confluence = (path, options) => asApp.requestConfluence(path, options);
-  const bitbucket = (path, options) => asApp.requestBitbucket(path, options);
+  const jira = (path, options) => asApp.requestJira(safeRoute(path), options);
+  const confluence = (path, options) => asApp.requestConfluence(safeRoute(path), options);
+  const bitbucket = (path, options) => asApp.requestBitbucket(safeRoute(path), options);
   const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
   return {
     async getIssue(key) {
