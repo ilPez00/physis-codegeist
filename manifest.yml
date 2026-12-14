@@ -1,5 +1,9 @@
 # Atlassian Forge manifest — Physis Impact (Jira issue panel, UI Kit).
 # `forge register` fills app.id; `forge deploy` bundles src/frontend/index.jsx.
+# Schema follows Forge 16 `forge lint` (panel preset + rovo-agent-skill preset
+# shape): function runtime name lives under app.runtime, scopes under a
+# top-level permissions block, Rovo tools are `action:` modules referenced
+# from the `rovo:agent` module's actions list.
 modules:
   jira:issuePanel:
     - key: physis-impact-panel
@@ -12,56 +16,96 @@ modules:
   function:
     - key: resolver
       handler: index.handler
-      runtime:
-        name: nodejs22.x
-        memoryMB: 256
-resources:
-  - key: main
-    path: src/frontend/index.jsx
-
+  rovo:agent:
+    - key: physis-impact-agent
+      name: Physis Impact
+      description: >
+        Explain what changing or resolving an issue affects, citing linked issues,
+        Confluence pages, code-path coherence, evidence gaps, contradictions,
+        withdrawals, and counterfactuals.
+      prompt: >
+        Physis Impact wraps the Physis provenance world model. For any Jira issue it
+        returns an evidence packet: directly linked issues, Confluence pages, the
+        code path with coherence and nearest neighbours, explicit evidence gaps,
+        contradictions kept as DISPUTED with both assertions and no winner,
+        withdrawals that mark dependent claims LOST with their premise, and
+        read-only counterfactuals ("what if this file were indexed" / "what if this
+        observation were withdrawn"). It never fabricates evidence and never
+        modifies the base packet.
+      actions:
+        - physis_impact
+        - physis_contradict
+        - physis_scenario
+        - physis_withdraw
+  action:
+    - key: physis_impact
+      name: Impact packet
+      function: resolver
+      actionVerb: GET
+      description: Full evidence packet for an issue key.
+      inputs:
+        issue_key:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, e.g. DEMO-001.
+    - key: physis_contradict
+      name: Contradictions
+      function: resolver
+      actionVerb: GET
+      description: Contradictions (DISPUTED facts) for an issue, both assertions preserved.
+      inputs:
+        issue_key:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, e.g. DEMO-001.
+    - key: physis_scenario
+      name: Counterfactual
+      function: resolver
+      actionVerb: GET
+      description: 'Counterfactual for an issue; hypothesis is index or withdraw (optionally an observation id).'
+      inputs:
+        issue_key:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, e.g. DEMO-001.
+        hypothesis:
+          title: Hypothesis
+          type: string
+          required: false
+          description: 'index or withdraw, optionally narrowed by observation id.'
+    - key: physis_withdraw
+      name: Withdraw observation
+      function: resolver
+      actionVerb: GET
+      description: Withdraw an observation and list dependent claims that go LOST with their premise.
+      inputs:
+        issue_key:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, e.g. DEMO-001.
+        observation_id:
+          title: Observation id
+          type: string
+          required: false
+          description: Observation to withdraw; defaults to the issue's scenario observation.
 app:
   id: ari:cloud:ecosystem::app/REPLACE_WITH_FORGE_APP_ID
   runtime:
     name: nodejs22.x
-  permissions:
-    scopes:
-      - read:jira-work
-      - write:jira-work
-      - read:jira-user
-      - read:confluence-content.all
-      - write:confluence-content.all
-      - read:repository:bitbucket
-
-# Rovo agent surface (mandatory metadata from 2027-01-05; MCP bonus before then).
-# Exposes the same handlers the Forge panel uses; all tools are read-only.
-rovo:
-  agent:
-    name: Physis Impact
-    description: >
-      Explain what changing or resolving an issue affects, citing linked issues,
-      Confluence pages, code-path coherence, evidence gaps, contradictions,
-      withdrawals, and counterfactuals.
-    descriptionLong: >
-      Physis Impact wraps the Physis provenance world model. For any Jira issue it
-      returns an evidence packet: directly linked issues, Confluence pages, the
-      code path with coherence and nearest neighbours, explicit evidence gaps,
-      contradictions kept as DISPUTED with both assertions and no winner,
-      withdrawals that mark dependent claims LOST with their premise, and
-      read-only counterfactuals ("what if this file were indexed" / "what if this
-      observation were withdrawn"). It never fabricates evidence and never
-      modifies the base packet.
-  tools:
-    - name: physis_impact
-      description: Full evidence packet for an issue key.
-      inputRequired: [issue_key]
-    - name: physis_contradict
-      description: Contradictions (DISPUTED facts) for an issue, both assertions preserved.
-      inputRequired: [issue_key]
-    - name: physis_scenario
-      description: Counterfactual for an issue; hypothesis is "index" or "withdraw" (optionally an observation id).
-      inputRequired: [issue_key]
-      inputOptional: [hypothesis]
-    - name: physis_withdraw
-      description: Withdraw an observation and list dependent claims that go LOST with their premise.
-      inputRequired: [issue_key]
-      inputOptional: [observation_id]
+    memoryMB: 256
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.all
+    # read:repository:bitbucket is a workspace scope and cannot mix with
+    # site scopes above (forge lint, Forge 16); Bitbucket reads are
+    # reported as an explicit gap until a workspace-scoped build ships.
+resources:
+  - key: main
+    path: src/frontend/index.jsx
