@@ -17,6 +17,11 @@ try {
 function safeRoute(path) {
   if (!routeFn) return path;
   try {
+    // route`` treats interpolated values as single segments and rejects
+    // path separators inside them, so wrap the whole path as a trusted
+    // absolute route instead of interpolating it.
+    const trusted = require('@forge/api').assumeTrustedRoute;
+    if (trusted) return trusted(path);
     return routeFn`${path}`;
   } catch {
     return path;
