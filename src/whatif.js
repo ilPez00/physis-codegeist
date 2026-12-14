@@ -60,8 +60,19 @@ function hypothesise(packet, hypothesis) {
     const gapFiles = packet.gaps
       .filter((g) => /not indexed \(no code context\): (.+)/.test(g))
       .map((g) => g.replace(/^not indexed \(no code context\): /, ''));
-    if (gapFiles.length === 0)
-      throw new Error('no not-indexed gap to resolve with this hypothesis');
+    if (gapFiles.length === 0) {
+      // No unindexed file to index (e.g. live packet with no Bitbucket files):
+      // report unavailable instead of throwing, mirroring the withdraw branch.
+      // Throwing here failed the whole live getImpact once demo scenarios
+      // attached to an issue whose base packet had no such gap.
+      return {
+        type: 'HYPOTHESIS',
+        hypothesis,
+        result: { codePath: packet.codePath, gaps: packet.gaps, unknownCoherence: [], available: false },
+        comparison: { stable: true, changes: [] },
+        note: 'no not-indexed gap to resolve with this hypothesis',
+      };
+    }
 
     // Coherence is unknown for a file that was never indexed: we must not invent
     // a number. The honest result is "would enter the code path; coherence unknown".
