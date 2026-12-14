@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Deploy the Physis Impact Forge app (development) and print install/upgrade steps.
-# App already exists: Developer Space "Physis Impact", app id
-# ari:cloud:ecosystem::app/35d1adc9-dcae-49f6-b836-3d249c69b612 (see manifest.yml;
-# inject the real id if the placeholder is still present).
+# The committed manifest.yml carries the PLACEHOLDER app id by design (judges
+# register their own app). This script injects FORGE_APP_ID for the deploy and
+# restores the placeholder afterwards — the real ARI is never committed.
+#   FORGE_APP_ID=35d1adc9-dcae-49f6-b836-3d249c69b612  (the author's dev space)
+# If FORGE_APP_ID is unset, falls back to that dev default with a warning.
 # Auth: `forge login` beforehand, or credentials in ~/.config/forge/atlassian.env
 # (chmod 600): FORGE_EMAIL / FORGE_API_TOKEN. Secrets are sourced, never echoed.
 # Runs on omo (Forge 16.1.0) — see plan F4. To show demo scenarios live, set the
@@ -32,11 +34,24 @@ esac
 echo "== whoami =="
 forge whoami
 
-if grep -q 'REPLACE_WITH_FORGE_APP_ID' manifest.yml; then
-  echo "ERROR: manifest.yml app.id is still the placeholder." >&2
-  echo "  Inject the real ARI (35d1adc9-dcae-49f6-b836-3d249c69b612) or re-register:" >&2
+# Inject the real app id for this deploy only; placeholder restored on exit.
+APP_ID="${FORGE_APP_ID:-35d1adc9-dcae-49f6-b836-3d249c69b612}"
+if [ -z "${FORGE_APP_ID:-}" ]; then
+  echo "WARNING: FORGE_APP_ID unset — using the author's dev-space default." >&2
+  echo "  Judges: export your own FORGE_APP_ID (from forge register), or:" >&2
   echo "    forge register \"Physis Impact\" --personal -s <developer-space-id> -y" >&2
-  exit 1
+fi
+restore_manifest() { git checkout -- manifest.yml 2>/dev/null || true; }
+trap restore_manifest EXIT
+if grep -q 'REPLACE_WITH_FORGE_APP_ID' manifest.yml; then
+  python3 - "$APP_ID" <<'PY'
+import sys
+ari = f"ari:cloud:ecosystem::app/{sys.argv[1]}"
+s = open("manifest.yml").read()
+assert "REPLACE_WITH_FORGE_APP_ID" in s
+open("manifest.yml", "w").write(s.replace("ari:cloud:ecosystem::app/REPLACE_WITH_FORGE_APP_ID", ari))
+print(f"injected app id {ari[:45]}…")
+PY
 fi
 
 echo "== lint =="
@@ -57,7 +72,7 @@ Jira + Confluence installs (first install, or --upgrade after a major bump):
   forge install --upgrade -e development -p Confluence -s one-atlas-fodo.atlassian.net --non-interactive
 
 Then open any DEMO issue in Jira -> "Physis Impact" panel (reads as-user).
-Seed a fresh site via the authenticated webtrigger (seedDemo action) or the
-panel's seedDemo resolver. Set PHYSIS_DEMO_SCENARIOS=1 on the function to
+Seed a fresh site from the panel's "Seed demo" button (idempotent: re-clicks
+reuse issues by summary). Set PHYSIS_DEMO_SCENARIOS=1 on the function to
 show contradiction/withdrawal/what-if live on seeded DEMO issues (F2).
 EOF
