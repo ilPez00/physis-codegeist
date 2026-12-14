@@ -147,18 +147,23 @@ Live file contents need a configured Bitbucket repo (see scope note above).
 
 ## Judge path (10 minutes)
 
-Offline (no account): `npm ci && npm run verify` → 56/56, WASM OK, panel OK;
-then the three `demo` commands above (base, contradiction/withdrawal
-scenarios, what-if). This is the full differentiator story.
+Offline (no account): `npm ci && npm run verify:all` → 56/56, WASM OK, panel OK,
+plus all three demo gates. This is the full differentiator story in one command.
 
-Live (dev site): `forge login`, export `FORGE_APP_ID` (deploy.sh injects it
-and restores the placeholder — never commit the real ARI), set
-`PHYSIS_DEMO_SCENARIOS=1` on the function to show demo scenarios (default
-off = clean packet; the panel hints when hidden on DEMO issues), then
-`scripts/deploy.sh` (lint + deploy + install/upgrade commands). Open any
-issue → **Seed demo** button (creates DEMO idempotently; re-clicks reuse
-by summary) → open DEMO-1 → Physis Impact panel. Panel reads run as the
-viewing user; expect Confluence evidence there, Bitbucket as an explicit gap.
+Live (dev site):
+1. `forge login`; export `FORGE_APP_ID` (deploy.sh injects it and restores the
+   placeholder — never commit the real ARI).
+2. Optional but recommended: `forge variables set PHYSIS_DEMO_SCENARIOS 1 -e development`
+   (default off = clean packet; the panel hints when hidden on DEMO issues).
+3. `scripts/deploy.sh` (lint + deploy + install/upgrade commands).
+4. **Place the panel section** (one-time, admin UI — no REST endpoint):
+   Jira Settings → Issues → Layouts (or DEMO project → Settings → Issue layout)
+   → add the **Physis Impact** app section to the layout. Without this step
+   Jira never instantiates the module (0 iframes; diagnosed 2026-12-14).
+5. Open any issue → **Seed demo** button (creates DEMO idempotently;
+   re-clicks reuse by summary) → open DEMO-1 → Physis Impact panel.
+   Panel reads run as the viewing user; expect Confluence evidence there
+   (clickable titles), Bitbucket as an explicit gap.
 
 ---
 
