@@ -51,7 +51,9 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
 - **Panel click-through unverified in browser:** resolver, seed idempotency,
   and scenario attach were proven live (pre-removal trigger + REST smoke);
   the panel JSX (hint, Seed/Refresh buttons, links) is parse-verified only
-  (`verify:panel`). First browser pass is a judge-time check.
+  (`verify:panel`). Attempted 2026-12-14 with agent-browser: Atlassian SSO
+  (Google) refuses headless sign-in, so the pass needs a human-authenticated
+  browser session. First browser pass is a judge-time check.
 - **Seeded statuses match the fixture (round 5):** seed transitions
   In Progress/Done issues (locale-proof: status ids 3/10002 + en/it
   name fallbacks); live DEMO distribution verified 8 To Do / 4 In
