@@ -18,8 +18,15 @@ const fs = require('fs');
 const path = require('path');
 
 function loadFixture() {
-  const p = path.join(__dirname, '..', 'fixture', 'demo.json');
-  return JSON.parse(fs.readFileSync(p, 'utf8'));
+  // Prefer the embedded copy: Forge bundles JS only, so the loose
+  // fixture/demo.json read fails at runtime (ENOENT in the live handler).
+  // Disk fallback keeps local CLI/tests working from fixture/demo.json.
+  try {
+    return require('./fixture-data');
+  } catch {
+    const p = path.join(__dirname, '..', 'fixture', 'demo.json');
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  }
 }
 
 function buildPacket(fx, key, { usePhysis, jiraAt = '2026-12-15T14:22:00Z', analysis: analysisOverride } = {}) {
