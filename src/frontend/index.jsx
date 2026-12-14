@@ -70,7 +70,8 @@ const WhatIfCard = ({ node }) => (
   </Box>
 );
 
-// Issue keys (DEMO-12) become browse links; everything else stays text.
+// Issue keys (DEMO-12) become browse links; everything else stays plain
+// strings (UI Kit Text children must be strings/links — no <span> wrappers).
 const LinkedText = ({ text }) => {
   const parts = String(text).split(/\b([A-Z][A-Z0-9]+-\d+)\b/g);
   return (
@@ -81,7 +82,7 @@ const LinkedText = ({ text }) => {
             {part}
           </Link>
         ) : (
-          <span key={i}>{part}</span>
+          part
         )
       )}
     </Text>
@@ -196,10 +197,10 @@ const Panel = () => {
       ) : null}
 
       {vm.demoScenariosHidden && packet.issue && /^DEMO-/.test(packet.issue.key || '') ? (
-        <Text>
-          Demo scenarios hidden — set <Text weight="bold">PHYSIS_DEMO_SCENARIOS=1</Text> on the function
-          (see README Judge path).
-        </Text>
+        <Stack space="space.050">
+          <Text>Demo scenarios hidden — set the function variable below (see README Judge path):</Text>
+          <Text weight="bold">PHYSIS_DEMO_SCENARIOS=1</Text>
+        </Stack>
       ) : null}
     </Stack>
   );
