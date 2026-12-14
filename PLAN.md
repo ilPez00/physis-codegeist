@@ -200,9 +200,19 @@ Done and verified (`npm test` 47/47, `wasm-core/test.js` WASM OK, all three demo
   leaks demo claims. Tests assert offline-vs-live equality of linked/codePath/gaps/scenarios
   and that an adapter without `getScenarios` returns zero scenarios.
 
-Not done: W6 (Rovo/MCP tools + `app.rovo` manifest metadata), W7 (panel component + README
-judge path), W8 (Devpost copy, video script, updated build-disclosure), W9 (Forge deploy —
-blocked on your account/API; `.wasm`-in-Forge still unverified).
+- **W6 done.** `src/tools.js` exposes `physis_impact` / `physis_contradict` /
+  `physis_scenario` / `physis_withdraw` as thin wrappers over the same
+  `getImpactData` the panel uses (no second implementation), wired into the
+  Forge resolver in `src/index.js`; `manifest.yml` declares `app.rovo`.
+- **W7 done.** Panel renders structured Scenario/WhatIf cards (`src/viewmodel.js`
+  `scenarioNodes`/`whatifNodes`, `src/frontend/index.jsx`); `npm run verify:panel`
+  passes (parse + export contract). README carries the judge path.
+- **W8 done.** `SUBMISSION-PACK.md`: measured numbers, labelled limits, build
+  disclosure, retraction receipt, Devpost copy, 5-minute video script.
+
+Not done: W9 (Forge deploy — blocked on your Atlassian account/API;
+`.wasm`-in-Forge still unverified). Standalone `ilPez00/physis-codegeist`
+synced to `8bd1eb3` (2026-12-14); fresh-clone `npm ci && npm run verify` green.
 
 Run: `npm test` · `node src/impact.js DEMO-001 --assert` · `node src/impact.js DEMO-071 --assert`
 · `node src/impact.js DEMO-001 --no-physis --assert` · `node wasm-core/test.js`.
