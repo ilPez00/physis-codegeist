@@ -179,7 +179,7 @@ keep W9 as post-deadline work.
 
 ## 6. Status (2026-12-13, after this build)
 
-Done and verified (`npm test` 51/51, `wasm-core/test.js` WASM OK, all three demo issues pass
+Done and verified (`npm test` 52/52, `wasm-core/test.js` WASM OK, all three demo issues pass
 `--assert` with physis on and off):
 
 - **W1 fixture fixed.** `auth/middleware.rs` is deliberately in `unindexed` (the surfaced gap),
@@ -212,19 +212,19 @@ Done and verified (`npm test` 51/51, `wasm-core/test.js` WASM OK, all three demo
   disclosure, retraction receipt, Devpost copy, 5-minute video script.
 
 - **W9 done (2026-12-14).** App `35d1adc9…` deployed to development
-  (v3.13.0 current, `forge lint` clean) and installed on
+  (v3.14.0 current, `forge lint` clean) and installed on
   `one-atlas-fodo.atlassian.net`; panel Seed demo created 15 DEMO issues +
   links live; `getImpact` returns linked packets. WASM ships inlined for
   Forge bundling. Fixes pass (F1 as-user panel reads, F2 opt-in demo
   scenarios `PHYSIS_DEMO_SCENARIOS=1`, F4/F5 deploy.sh + template tidy)
-  keep the gate at 51/51. Live limits, labelled: Confluence as-app empty
+  keep the gate at 52/52. Live limits, labelled: Confluence as-app empty
   (panel now as-user), Bitbucket scope excluded (workspace-vs-site) → gap.
 - **Round-2 audit fixes (2026-12-14).** R1 summary-based scenario mapping
   (robust to shuffled live keys) + cached fixture; R2 search-first
   idempotent seed via enhanced JQL (`POST /rest/api/3/search/jql`, probed
   live 200; old search 410s); R3 panel dedupe (no double render), links,
   Refresh + Seed demo buttons; R4 deploy.sh injects `FORGE_APP_ID` and
-  restores the placeholder. Gate 51/51. Webtrigger removed in the final
+  restores the placeholder. Gate 52/52. Webtrigger removed in the final
   build (R6) — panel + Rovo tools only.
 
 Run: `npm test` · `node src/impact.js DEMO-001 --assert` · `node src/impact.js DEMO-071 --assert`

@@ -10,14 +10,14 @@ grounded in evidence.
 
 ## Status: deployed + live-verified (2026-12-14)
 
-The Forge app (`35d1adc9…`, v3.13.0) is deployed to the development
+The Forge app (`35d1adc9…`, v3.14.0) is deployed to the development
 environment and installed on the demo site
 `one-atlas-fodo.atlassian.net` (Jira + Confluence). The panel's **Seed demo**
 button created the 15-issue DEMO project live (idempotent: re-clicks reuse
 by summary); `getImpact` returns the linked packet with explicit gaps. The
 temporary dev webtrigger was removed before submit — panel + Rovo tools only.
 The offline path remains the judge-reproducible proof
-(`npm ci && npm run verify` → 51/51).
+(`npm ci && npm run verify` → 52/52).
 
 | Piece | State |
 |---|---|
@@ -86,7 +86,7 @@ which is the Codegeist gate that proves this is not pure link traversal.
 | ≥1 evidence-gap notice | ✅ (`auth/middleware.rs` unindexed) |
 | Removing physis-core changes output | ✅ (`--no-physis`) |
 | Provenance (source + timestamp) per fact | ✅ |
-| Judge installs on their own dev Jira | ✅ deployed v3.13.0 on demo site (see Judge path) |
+| Judge installs on their own dev Jira | ✅ deployed v3.14.0 on demo site (see Judge path) |
 | Seeded fixture loads without intervention | ✅ panel Seed demo button (15 issues + links, idempotent) |
 
 ---
@@ -147,7 +147,7 @@ Live file contents need a configured Bitbucket repo (see scope note above).
 
 ## Judge path (10 minutes)
 
-Offline (no account): `npm ci && npm run verify` → 51/51, WASM OK, panel OK;
+Offline (no account): `npm ci && npm run verify` → 52/52, WASM OK, panel OK;
 then the three `demo` commands above (base, contradiction/withdrawal
 scenarios, what-if). This is the full differentiator story.
 
