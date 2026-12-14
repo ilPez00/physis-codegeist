@@ -67,7 +67,24 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
     await api.ensureProject(jiraProject);
   }
 
+  // Search-first reuse (R2): an adapter may offer findIssueBySummary;
+  // existing issues are reused instead of duplicated, so re-seeding is
+  // safe. Adapters without it keep create-all behaviour.
+  let reused = 0;
   for (const c of plan.creations) {
+    let existingKey = null;
+    if (api.findIssueBySummary) {
+      try {
+        existingKey = await api.findIssueBySummary(jiraProject, c.summary);
+      } catch {
+        existingKey = null; // search unavailable: fall through to create
+      }
+    }
+    if (existingKey) {
+      mapping[c.ref] = existingKey;
+      reused += 1;
+      continue;
+    }
     const created = await api.createIssue({
       project: jiraProject,
       summary: c.summary,
@@ -76,13 +93,20 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
     mapping[c.ref] = created.key;
   }
 
+  // Duplicate links 400 on re-seed (link already exists): skip with a
+  // note instead of failing the whole seed, mirroring Confluence gaps.
+  const skippedLinks = [];
   for (const l of plan.links) {
     const fromKey = mapping[l.from];
     const toKey = mapping[l.to];
     if (!fromKey || !toKey) {
       throw new Error(`seed: unresolved key for ${l.from} -> ${l.to}`);
     }
-    await api.createLink(toJiraLink(fromKey, toKey, l.type));
+    try {
+      await api.createLink(toJiraLink(fromKey, toKey, l.type));
+    } catch (e) {
+      skippedLinks.push(`link ${fromKey} ${l.type} ${toKey}: ${String((e && e.message) || e)}`);
+    }
   }
 
   // Confluence page creation needs a write scope the deployed app may not
@@ -104,10 +128,12 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
   return {
     mapping,
     created: {
-      issues: plan.creations.length,
-      links: plan.links.length,
+      issues: plan.creations.length - reused,
+      links: plan.links.length - skippedLinks.length,
       pages: plan.confluence.length - gaps.length,
     },
+    reused,
+    skippedLinks,
     gaps,
   };
 }

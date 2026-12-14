@@ -218,6 +218,27 @@ function makeForgeAdapter(api, { asUser = false } = {}) {
     // ── Seeding (judge reproducibility) ─────────────────────────────────────
     // Idempotent: reuse the project when it exists, create a team-managed
     // one otherwise (fresh demo sites start with no DEMO project).
+    // Enhanced JQL search (POST /rest/api/3/search/jql; the old
+    // /rest/api/3/search GET 410s live). Returns the first issue key in
+    // `project` whose summary exactly matches, else null. Used by the
+    // panel seed button (as-user context) for idempotent re-seeding.
+    async findIssueBySummary(project, summary) {
+      const r = await jira('/rest/api/3/search/jql', {
+        method: 'POST',
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          jql: `project = ${project}`,
+          fields: ['summary'],
+          maxResults: 100,
+        }),
+      });
+      if (!r.ok) return null;
+      const d = await r.json();
+      for (const iss of d.issues || []) {
+        if (iss.fields && iss.fields.summary === summary) return iss.key;
+      }
+      return null;
+    },
     async ensureProject(key) {
       const existing = await jira(`/rest/api/3/project/${key}`);
       if (existing.ok) return true;

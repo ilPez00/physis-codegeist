@@ -87,3 +87,34 @@ test('runSeed remaps planned refs to real keys', async () => {
   // Confluence mentions remapped to real keys
   assert.deepEqual(pages[0].mentions, ['DEMO-4']);
 });
+
+test('runSeed reuses existing issues by summary and skips duplicate links (R2)', async () => {
+  const fx = loadFixture();
+  let creates = 0;
+  const api = {
+    // Every summary already exists (simulating a second seed click).
+    async findIssueBySummary(_project, summary) {
+      const ref = Object.keys(fx.issues).find((r) => fx.issues[r].summary === summary);
+      return ref ? `DEMO-${Object.keys(fx.issues).indexOf(ref) + 1}` : null;
+    },
+    async createIssue() {
+      creates += 1;
+      return { key: `DEMO-X${creates}` };
+    },
+    async createLink() {
+      throw new Error('link already exists (400)');
+    },
+    async createPage() {
+      return {};
+    },
+  };
+
+  const res = await runSeed(api, fx);
+  assert.equal(creates, 0, 'no duplicates created on re-seed');
+  assert.equal(res.reused, Object.keys(fx.issues).length, 'all issues reused');
+  assert.equal(res.created.issues, 0);
+  assert.equal(res.mapping['DEMO-001'], 'DEMO-1', 'refs resolve to existing keys');
+  assert.ok(res.skippedLinks.length > 0, 'duplicate links recorded, not fatal');
+  const totalLinks = Object.values(fx.issues).reduce((n, i) => n + (i.links || []).length, 0);
+  assert.equal(res.created.links + res.skippedLinks.length, totalLinks, 'every link accounted for');
+});
