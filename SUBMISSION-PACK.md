@@ -6,9 +6,8 @@ All claims below are reproducible from `~/dev/hackmaxx/submissions/codegeist`
 ## 1. Measured numbers (reproducible)
 
 ```bash
-npm test                                  # 56/56 passing
-node wasm-core/test.js                    # WASM OK
-npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis: All gates passed.
+npm ci && npm run verify:all              # one command: 56/56 + WASM OK + panel OK + 3 demo gates
+# (equivalently: npm test; node wasm-core/test.js; npm run demo:all)
 ```
 
 - 56/56 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in, summary mapping, panel dedupe, seed reuse + status transitions, mention lock-in).
@@ -112,7 +111,9 @@ one model — Physis — over one evidence base.
 
 ## 6. 5-minute video script
 
-0:00–0:30 — Title: Physis Impact. Show the panel with DEMO-001 open, three links.
+0:00–0:30 — Title: Physis Impact. Show the panel with DEMO-001 open, three links
+(if the panel section is placed in your layout; otherwise film the offline CLI
+`node src/impact.js DEMO-001` — same packet, same sections).
 0:30–1:30 — Base packet: linked issues, confluence mentions, commits, coherence per
 file; surface the gap (`auth/middleware.rs` not indexed).
 1:30–2:30 — Contradiction: `token.ttl_seconds` 3600 (Confluence) vs 900 (code) →
