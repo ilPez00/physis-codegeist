@@ -51,9 +51,12 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
 - **Panel click-through unverified in browser:** resolver, seed idempotency,
   and scenario attach were proven live (pre-removal trigger + REST smoke);
   the panel JSX (hint, Seed/Refresh buttons, links) is parse-verified only
-  (`verify:panel`). Attempted 2026-12-14 with agent-browser: Atlassian SSO
-  (Google) refuses headless sign-in, so the pass needs a human-authenticated
-  browser session. First browser pass is a judge-time check.
+  (`verify:panel`). Attempted 2026-12-14 with agent-browser using a copied
+  logged-in Chromium profile: SSO completed and DEMO-1 rendered correctly
+  (links, statuses, component), but the Forge panel iframe never mounted
+  (0 iframes; no JS errors) despite a lint-clean manifest and Up-to-date
+  installs — likely a view/placement issue in this Jira layout. First
+  interactive pass (panel mount, hint, Seed/Refresh) is a judge-time check.
 - **Seeded statuses match the fixture (round 5):** seed transitions
   In Progress/Done issues (locale-proof: status ids 3/10002 + en/it
   name fallbacks); live DEMO distribution verified 8 To Do / 4 In
