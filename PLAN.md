@@ -226,6 +226,12 @@ Done and verified (`npm test` 55/55, `wasm-core/test.js` WASM OK, all three demo
   Refresh + Seed demo buttons; R4 deploy.sh injects `FORGE_APP_ID` and
   restores the placeholder. Gate 55/55. Webtrigger removed in the final
   build (R6) — panel + Rovo tools only.
+- **Rounds 3–8 (2026-12-14): steady state.** Audit loop found and fixed
+  docs lag, panel dedupe/links/hint, seed idempotency + status
+  transitions, mention lock-in, webtrigger removal. Live fidelity exact
+  (statuses 8/4/3, mentions per fixture); gate 55/55 (v3.15.0). No new
+  rounds until something drifts — reopen on: version/count changes,
+  site changes, or a browser click-through check.
 
 Run: `npm test` · `node src/impact.js DEMO-001 --assert` · `node src/impact.js DEMO-071 --assert`
 · `node src/impact.js DEMO-001 --no-physis --assert` · `node wasm-core/test.js`.
