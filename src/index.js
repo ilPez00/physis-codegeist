@@ -25,7 +25,8 @@ function issueKeyFrom(req) {
 
 // Identity split (F1): panel + Rovo tools read as the viewing user so
 // Confluence search returns what they can see (as-app CQL was empty live).
-// Seed + webtrigger stay as-app: operator actions, no user context.
+// Seed stays as-app: operator action, no user context. (The temporary
+// webtrigger was removed in round 2 R6; the panel Seed button replaces it.)
 function adapter() {
   return makeForgeAdapter(api);
 }
