@@ -179,7 +179,7 @@ keep W9 as post-deadline work.
 
 ## 6. Status (2026-12-13, after this build)
 
-Done and verified (`npm test` 47/47, `wasm-core/test.js` WASM OK, all three demo issues pass
+Done and verified (`npm test` 51/51, `wasm-core/test.js` WASM OK, all three demo issues pass
 `--assert` with physis on and off):
 
 - **W1 fixture fixed.** `auth/middleware.rs` is deliberately in `unindexed` (the surfaced gap),
@@ -203,7 +203,8 @@ Done and verified (`npm test` 47/47, `wasm-core/test.js` WASM OK, all three demo
 - **W6 done.** `src/tools.js` exposes `physis_impact` / `physis_contradict` /
   `physis_scenario` / `physis_withdraw` as thin wrappers over the same
   `getImpactData` the panel uses (no second implementation), wired into the
-  Forge resolver in `src/index.js`; `manifest.yml` declares `app.rovo`.
+  Forge resolver in `src/index.js`; `manifest.yml` declares `rovo:agent` +
+  `action:` modules (Forge 16 schema; top-level `app.rovo` is rejected by lint).
 - **W7 done.** Panel renders structured Scenario/WhatIf cards (`src/viewmodel.js`
   `scenarioNodes`/`whatifNodes`, `src/frontend/index.jsx`); `npm run verify:panel`
   passes (parse + export contract). README carries the judge path.
@@ -218,6 +219,13 @@ Done and verified (`npm test` 47/47, `wasm-core/test.js` WASM OK, all three demo
   `PHYSIS_DEMO_SCENARIOS=1`, F4/F5 deploy.sh + template tidy) keep the gate
   at 49/49. Live limits, labelled: Confluence as-app empty (panel now
   as-user), Bitbucket scope excluded (workspace-vs-site) → explicit gap.
+- **Round-2 audit fixes (2026-12-14).** R1 summary-based scenario mapping
+  (robust to shuffled live keys) + cached fixture; R2 search-first
+  idempotent seed via enhanced JQL (`POST /rest/api/3/search/jql`, probed
+  live 200; old search 410s); R3 panel dedupe (no double render), links,
+  Refresh + Seed demo buttons; R4 deploy.sh injects `FORGE_APP_ID` and
+  restores the placeholder. Gate 51/51. Webtrigger removed in the final
+  build (R6) — panel + Rovo tools only.
 
 Run: `npm test` · `node src/impact.js DEMO-001 --assert` · `node src/impact.js DEMO-071 --assert`
 · `node src/impact.js DEMO-001 --no-physis --assert` · `node wasm-core/test.js`.

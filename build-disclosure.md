@@ -41,11 +41,25 @@ No physis-next source or binaries are included, linked, or required. The
 analysis path uses the open-source `physis-core` only, and degrades to an
 explicit "code context unavailable" gap when it is disabled (`--no-physis`).
 
+## Live verification (W9 + round 2, 2026-12-14)
+
+- Deployed to the Forge development environment and installed on
+  `one-atlas-fodo.atlassian.net`; `seedDemo` created the 15-issue DEMO
+  project live (idempotent re-seed via enhanced JQL search, round 2).
+- Jira issue fetch/create/link and Confluence CQL exercised live. Panel/Rovo
+  reads run as the viewing user (`asUser`); as-app Confluence search returned
+  empty on the demo site — measured, documented as a labelled gap where absent.
+- A temporary authenticated webtrigger was used for live verification during
+  development and **removed before submission** (round 2 R6); the submitted
+  build exposes only the Jira panel and four Rovo tools.
+- Bitbucket: adapters + parsers unit-tested, not exercised live; the
+  `read:repository:bitbucket` scope is excluded (workspace scopes cannot mix
+  with site scopes in Forge 16 — lint-bisected), so live code-path is an
+  explicit gap. The WASM core ships inlined (base64) for Forge bundling.
+
 ## Not claimed
 
-- No live Jira / Confluence / Bitbucket run: the network adapters are unit-tested
-  against documented response shapes but have not been exercised against a real
-  site yet.
+- No live Bitbucket run (see above); Jira/Confluence were exercised live.
 - Static change-impact context, not a security blast-radius guarantee.
 
 ## Development assistance

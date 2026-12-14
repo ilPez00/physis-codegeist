@@ -160,11 +160,11 @@ viewing user; expect Confluence evidence there, Bitbucket as an explicit gap.
 
 ## Honest limits
 
-- The fixture is seeded data, not a live Jira/Confluence/Bitbucket fetch; the
-  Forge resolver will replace `loadFixture()` with real API calls.
-- The code-path now comes from the real Rust→WASM `analyze()`; the fixture's
-  `analysis` block is a captured snapshot of it. Live file contents (Bitbucket
-  fetch in `getFileContent`) are still a placeholder, so in a deployed app
-  files with no fetched content show as "not indexed".
+- The fixture is seeded data; the Forge resolver replaces it with real API
+  calls live (Jira + Confluence verified; Bitbucket scope excluded → gap).
+- The code-path comes from the real Rust→WASM `analyze()`; the offline
+  fixture's `analysis` block is a captured snapshot of it. Live file
+  contents need a configured Bitbucket repo, so deployed files with no
+  fetched content show as "not indexed" (explicit gap, never silent).
 - Static scanner, not a runtime taint analysis: this is change-impact context,
   not a security blast-radius guarantee.

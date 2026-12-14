@@ -1,17 +1,17 @@
 # W8 submission pack — Codegeist (Physis Impact)
 
 All claims below are reproducible from `~/dev/hackmaxx/submissions/codegeist`
-(or the standalone `ilPez00/physis-codegeist`, 49/49 tests).
+(or the standalone `ilPez00/physis-codegeist`, 51/51 tests).
 
 ## 1. Measured numbers (reproducible)
 
 ```bash
-npm test                                  # 49/49 passing
+npm test                                  # 51/51 passing
 node wasm-core/test.js                    # WASM OK
 npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis: All gates passed.
 ```
 
-- 49/49 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in).
+- 51/51 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in, panel dedupe, seed reuse).
 - WASM core `analyze()` OK; all three demo scenarios pass `--assert` with physis
   on and off.
 - Per-issue analysis parity: offline CLI and live resolver return deep-equal
@@ -49,8 +49,10 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
 
 ## 3. What was written vs reused (build disclosure)
 
-- Written for this entry: `src/tools.js`, Rovo resolver wiring, `app.rovo`
-  manifest metadata, per-issue analysis fixture, the tool/par/no-leak tests.
+- Written for this entry: `src/tools.js`, Rovo resolver wiring, `rovo:agent`
+  + `action:` manifest modules (Forge 16 schema), per-issue analysis fixture,
+  the tool/par/no-leak tests. The W9 webtrigger was a dev-verification tool,
+  removed before submit (round 2 R6); panel Seed demo button replaces it.
 - Reused from the repo/physis engine: the impact resolver, what-if hypothesis
   engine, contradiction detection, and the WASM `analyze()` core.
 
@@ -88,4 +90,4 @@ DISPUTED, both assertions, no winner. Say: we do not pick.
 3:30–4:30 — What-if: "index the gap" → file enters code path; "withdraw obs-0141"
 → LOST dependents. Emphasize read-only, base intact.
 4:30–5:00 — One-line B framing: four lenses, one model, one evidence base. End on
-the 47/47 + demo gates.
+the 51/51 + demo gates.
