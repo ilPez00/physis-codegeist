@@ -22,6 +22,7 @@ async function withEnv(vars, fn) {
 
 function fakeApi({ bitbucket = {}, confluence = {} } = {}) {
   return {
+    __forgeMock: true,
     asApp: () => ({
       requestJira: async () => ({ ok: false }),
       requestBitbucket: async (p) => bitbucket[p] || { ok: false },

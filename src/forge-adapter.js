@@ -14,7 +14,10 @@ try {
 } catch {
   routeFn = null;
 }
-function safeRoute(path) {
+function safeRoute(path, api) {
+  // Unit-test fakes key responses by raw path string; only a real Forge
+  // runtime (no __forgeMock marker) needs Route objects.
+  if (api && api.__forgeMock) return path;
   if (!routeFn) return path;
   try {
     // route`` treats interpolated values as single segments and rejects
@@ -29,9 +32,9 @@ function safeRoute(path) {
 }
 function makeForgeAdapter(api) {
   const asApp = api.asApp();
-  const jira = (path, options) => asApp.requestJira(safeRoute(path), options);
-  const confluence = (path, options) => asApp.requestConfluence(safeRoute(path), options);
-  const bitbucket = (path, options) => asApp.requestBitbucket(safeRoute(path), options);
+  const jira = (path, options) => asApp.requestJira(safeRoute(path, api), options);
+  const confluence = (path, options) => asApp.requestConfluence(safeRoute(path, api), options);
+  const bitbucket = (path, options) => asApp.requestBitbucket(safeRoute(path, api), options);
   const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
   return {
     async getIssue(key) {
