@@ -14,6 +14,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export FORGE_NON_INTERACTIVE=on
 
+echo "== deploying HEAD =="
+git log --oneline -1 2>/dev/null || echo "(not a git checkout)"
+git status --porcelain -- manifest.yml src 2>/dev/null | head -5 || true
+
 ENV_FILE="${HOME}/.config/forge/atlassian.env"
 if [ -z "${FORGE_EMAIL:-}" ] && [ -f "$ENV_FILE" ]; then
   set -a; . "$ENV_FILE"; set +a
