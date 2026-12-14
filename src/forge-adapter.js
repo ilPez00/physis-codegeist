@@ -30,8 +30,12 @@ function safeRoute(path, api) {
     return path;
   }
 }
-function makeForgeAdapter(api) {
-  const asApp = api.asApp();
+// Identity: panel/tools read as the viewing user (asUser) so Confluence
+// search returns what they can see — live, as-app CQL/listing returned
+// empty while as-user CQL found the pages. Seed/webtrigger stay asApp
+// (operator actions needing app scopes; no user context in triggers).
+function makeForgeAdapter(api, { asUser = false } = {}) {
+  const asApp = asUser && typeof api.asUser === 'function' ? api.asUser() : api.asApp();
   const jira = (path, options) => asApp.requestJira(safeRoute(path, api), options);
   const confluence = (path, options) => asApp.requestConfluence(safeRoute(path, api), options);
   const bitbucket = (path, options) => asApp.requestBitbucket(safeRoute(path, api), options);
@@ -59,22 +63,72 @@ function makeForgeAdapter(api) {
       };
     },
     // Confluence pages mentioning any of the issue keys (CQL text search).
-    async getConfluenceMentions(keys) {
+    // Also tries raw summary words when keys match nothing: pages often
+    // cite issues by title/topic rather than key, and the live demo showed
+    // key-only CQL returning empty as-app while succeeding as-user.
+    async getConfluenceMentions(keys, terms) {
       const out = [];
       const seen = new Set();
-      for (const k of keys.slice(0, 6)) {
-        let r;
-        try {
-          r = await confluence(atl.confluenceSearchPath(k));
-        } catch {
-          continue;
-        }
-        if (!r.ok) continue;
-        for (const page of atl.parseConfluence(await r.json(), k)) {
+      const add = (pages, mentionKey) => {
+        for (const page of pages) {
           const id = `${page.space}|${page.title}`;
           if (seen.has(id)) continue;
           seen.add(id);
+          page.mentions = [mentionKey];
           out.push(page);
+        }
+      };
+      const search = async (term, mentionKey) => {
+        let r;
+        try {
+          r = await confluence(atl.confluenceSearchPath(term));
+        } catch {
+          return;
+        }
+        if (!r.ok) return;
+        add(atl.parseConfluence(await r.json(), mentionKey), mentionKey);
+      };
+      for (const k of keys.slice(0, 6)) {
+        await search(k, k);
+      }
+      if (out.length === 0) {
+        for (const t of (terms || []).slice(0, 6)) {
+          await search(t, keys[0] || t);
+        }
+      }
+      if (out.length === 0) {
+        // Last resort: list recent pages and filter locally. The as-app
+        // search endpoint returned empty live while as-user CQL worked;
+        // content listing does not depend on search indexing.
+        try {
+          const r = await confluence('/wiki/rest/api/content?type=page&limit=25');
+          if (r.ok) {
+            const d = await r.json();
+            const needles = [
+              ...keys.map((k) => String(k).toLowerCase()),
+              ...(terms || []).flatMap((t) => String(t).toLowerCase().split(/\W+/).filter((w) => w.length > 3)),
+            ];
+            for (const c of d.results || []) {
+              const hay = `${c.title || ''} ${((c.body && c.body.storage && c.body.storage.value) || '')}`.toLowerCase();
+              const hit = needles.find((n) => n && hay.includes(n));
+              if (!hit) continue;
+              const spaceKey = (c.space && c.space.key) || '?';
+              const id = `${spaceKey}|${c.title}`;
+              if (seen.has(id)) continue;
+              seen.add(id);
+              out.push({
+                title: c.title || '(untitled)',
+                space: spaceKey,
+                mentions: [keys[0] || hit],
+                updated:
+                  (c.history && c.history.lastUpdated && c.history.lastUpdated.when) ||
+                  (c.version && c.version.when) ||
+                  'unknown',
+              });
+            }
+          }
+        } catch {
+          // listing failed: caller surfaces the gap, never silent success
         }
       }
       return out;
@@ -107,6 +161,36 @@ function makeForgeAdapter(api) {
       if (!r.ok) return null;
       return r.text();
     },
+    // Opt-in demo scenarios (F2): fixture contradiction/withdrawal/what-if
+    // attach live ONLY when PHYSIS_DEMO_SCENARIOS=1 (set per-environment at
+    // deploy). Default off preserves the no-leak invariant — real issues
+    // never get demo claims. Live keys map to fixture refs via seed order
+    // (DEMO-1 created first = fixture DEMO-001), mirroring runSeed remapping.
+    getScenarios(key) {
+      if (process.env.PHYSIS_DEMO_SCENARIOS !== '1') return null;
+      const { loadFixture } = require('./impact');
+      const fx = loadFixture();
+      const refs = Object.keys(fx.issues || {});
+      const idx = refs.indexOf(key) >= 0 ? refs.indexOf(key) : null;
+      const ref = idx != null ? refs[idx] : null;
+      // live key DEMO-N -> fixture ref at position N-1
+      const m = /^([A-Z]+)-(\d+)$/.exec(key || '');
+      const liveRef = m ? refs[parseInt(m[2], 10) - 1] : null;
+      const useRef = ref || liveRef;
+      if (!useRef || !fx.scenarios || !fx.scenarios[useRef]) return null;
+      return fx.scenarios[useRef];
+    },
+    getWhatif(key) {
+      if (process.env.PHYSIS_DEMO_SCENARIOS !== '1') return null;
+      const { loadFixture } = require('./impact');
+      const fx = loadFixture();
+      const refs = Object.keys(fx.issues || {});
+      const m = /^([A-Z]+)-(\d+)$/.exec(key || '');
+      const liveRef = m ? refs[parseInt(m[2], 10) - 1] : null;
+      const useRef = refs.includes(key) ? key : liveRef;
+      if (!useRef || !fx.whatif || !fx.whatif[useRef]) return null;
+      return fx.whatif[useRef];
+    },
     // Runs the Rust core (WASM) over the fetched file contents. All analysis
     // happens in Rust; this adapter only supplies content and shapes the reply.
     async physisContext(entries) {
@@ -123,6 +207,25 @@ function makeForgeAdapter(api) {
       return { analysis: res, unindexed };
     },
     // ── Seeding (judge reproducibility) ─────────────────────────────────────
+    // Idempotent: reuse the project when it exists, create a team-managed
+    // one otherwise (fresh demo sites start with no DEMO project).
+    async ensureProject(key) {
+      const existing = await jira(`/rest/api/3/project/${key}`);
+      if (existing.ok) return true;
+      const created = await jira('/rest/api/3/project', {
+        method: 'POST',
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          key,
+          name: key,
+          projectTypeKey: 'software',
+          // No projectTemplateKey: the pyxis scrum key 400s on current
+          // instances ("template does not exist"); default template applies.
+        }),
+      });
+      if (!created.ok) throw new Error(`ensureProject "${key}": HTTP ${created.status}`);
+      return true;
+    },
     async createIssue({ project, summary, components }) {
       const r = await jira('/rest/api/3/issue', {
         method: 'POST',

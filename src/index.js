@@ -23,14 +23,20 @@ function issueKeyFrom(req) {
   );
 }
 
+// Identity split (F1): panel + Rovo tools read as the viewing user so
+// Confluence search returns what they can see (as-app CQL was empty live).
+// Seed + webtrigger stay as-app: operator actions, no user context.
 function adapter() {
   return makeForgeAdapter(api);
+}
+function userAdapter() {
+  return makeForgeAdapter(api, { asUser: true });
 }
 
 resolver.define('getImpact', async (req) => {
   const key = issueKeyFrom(req);
   if (!key) return { error: 'no issue key in context' };
-  return getImpactData(adapter(), key, {
+  return getImpactData(userAdapter(), key, {
     usePhysis: true,
     jiraAt: new Date().toISOString(),
   });
@@ -45,12 +51,12 @@ for (const name of ['physis_impact', 'physis_contradict', 'physis_scenario', 'ph
     if (!key) return { error: 'no issue key in context' };
     const payload = (req && req.payload) || {};
     try {
-      if (name === 'physis_impact') return await tools.physis_impact(adapter(), key);
-      if (name === 'physis_contradict') return await tools.physis_contradict(adapter(), key);
+      if (name === 'physis_impact') return await tools.physis_impact(userAdapter(), key);
+      if (name === 'physis_contradict') return await tools.physis_contradict(userAdapter(), key);
       if (name === 'physis_scenario') {
-        return await tools.physis_scenario(adapter(), key, payload.hypothesis);
+        return await tools.physis_scenario(userAdapter(), key, payload.hypothesis);
       }
-      return await tools.physis_withdraw(adapter(), key, payload.observation_id);
+      return await tools.physis_withdraw(userAdapter(), key, payload.observation_id);
     } catch (e) {
       return { error: String(e && e.message ? e.message : e) };
     }
@@ -83,6 +89,9 @@ async function webtriggerHandler(event) {
       return { statusCode: 200, body: JSON.stringify(result) };
     }
     if (action === 'getImpact') {
+      // as-app by necessity: webtriggers carry no viewing-user context.
+      // The panel (userAdapter) is the as-user path; expect Confluence
+      // evidence to be sparser here on sites where as-app search is empty.
       const key = payload.issueKey || payload.issue_key;
       if (!key) return { statusCode: 400, body: JSON.stringify({ error: 'issueKey required' }) };
       const result = await getImpactData(adapter(), key, {

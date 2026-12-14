@@ -72,6 +72,58 @@ test('getCommits is empty when unconfigured', async () => {
   });
 });
 
+test('asUser adapter calls api.asUser(), default calls api.asApp()', async () => {
+  let appCalls = 0;
+  let userCalls = 0;
+  const probe = (which) => ({
+    requestJira: async () => {
+      if (which === 'app') appCalls += 1;
+      else userCalls += 1;
+      return {
+        ok: true,
+        json: async () => ({ fields: { summary: 'S', status: { name: 'To Do' }, components: [], issuelinks: [] } }),
+      };
+    },
+  });
+  const api = {
+    __forgeMock: true,
+    asApp: () => probe('app'),
+    asUser: () => probe('user'),
+  };
+  await makeForgeAdapter(api).getIssue('DEMO-1');
+  assert.equal(appCalls, 1, 'default adapter uses asApp');
+  assert.equal(userCalls, 0);
+  await makeForgeAdapter(api, { asUser: true }).getIssue('DEMO-1');
+  assert.equal(userCalls, 1, 'asUser adapter uses asUser');
+  assert.equal(appCalls, 1, 'asApp untouched by asUser adapter');
+});
+
+test('demo scenarios are opt-in via PHYSIS_DEMO_SCENARIOS (default off)', async () => {
+  const saved = process.env.PHYSIS_DEMO_SCENARIOS;
+  const api = {
+    __forgeMock: true,
+    asApp: () => ({ requestJira: async () => ({ ok: false }) }),
+  };
+  try {
+    delete process.env.PHYSIS_DEMO_SCENARIOS;
+    const off = makeForgeAdapter(api);
+    assert.equal(off.getScenarios('DEMO-001'), null, 'flag off: no scenarios (no-leak default)');
+    assert.equal(off.getWhatif('DEMO-001'), null, 'flag off: no whatif');
+
+    process.env.PHYSIS_DEMO_SCENARIOS = '1';
+    const on = makeForgeAdapter(api);
+    const sc = on.getScenarios('DEMO-001');
+    assert.ok(sc && sc.contradictions && sc.contradictions.length === 1, 'flag on: fixture scenarios');
+    assert.ok(on.getWhatif('DEMO-001'), 'flag on: fixture whatif');
+    // live key mapping: DEMO-1 (first seeded) -> fixture DEMO-001
+    assert.ok(on.getScenarios('DEMO-1'), 'live DEMO-1 maps to fixture DEMO-001');
+    assert.equal(on.getScenarios('PROJ-999'), null, 'unknown key stays null even with flag on');
+  } finally {
+    if (saved === undefined) delete process.env.PHYSIS_DEMO_SCENARIOS;
+    else process.env.PHYSIS_DEMO_SCENARIOS = saved;
+  }
+});
+
 test('getConfluenceMentions parses and dedupes across keys', async () => {
   const page = { results: [{ title: 'Runbook', resultGlobalContainer: { title: 'OPS' }, lastModified: 'x' }] };
   const p1 = atl.confluenceSearchPath('DEMO-001');

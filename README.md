@@ -8,35 +8,39 @@ grounded in evidence.
 
 ---
 
-## Status: offline core built, Forge shell pending login
+## Status: deployed + live-verified (2026-12-14)
 
-The part a judge can reproduce without your Atlassian account is **done and
-runnable**. The Forge UI shell + deploy is gated on an Atlassian dev site and
-`forge login` (browser), which is the next manual step.
+The Forge app (`35d1adc9…`, v3.9.0+) is deployed to the development
+environment and installed on the demo site
+`one-atlas-fodo.atlassian.net` (Jira + Confluence). `seedDemo` created the
+15-issue DEMO project live; `getImpact` returns the linked packet with
+explicit gaps. The offline path remains the judge-reproducible proof
+(`npm ci && npm run verify` → 49/49).
 
 | Piece | State |
 |---|---|
 | Evidence-assembly core (`src/impact.js`) | ✅ built, runnable, self-asserting |
 | Seeded DEMO fixture (15 issues / links / 3 Confluence pages / 7 commits / scenarios / what-if) | ✅ `fixture/demo.json` |
 | Resolver orchestration (`src/resolver.js`) | ✅ built, unit-tested |
-| Rust→WASM core (`wasm-core/`) | ✅ builds + runs in Node (test.js green) |
-| Seeding (`src/seed.js`) — plan + key remap + `seedDemo` | ✅ built, unit-tested |
+| Rust→WASM core (`wasm-core/`) | ✅ builds + runs in Node; inlined for Forge bundling |
+| Seeding (`src/seed.js`) — plan + key remap + `seedDemo` | ✅ built, unit-tested, run live |
 | Forge adapter — Jira issue fetch + create/seed calls | ✅ maps issuelinks; POSTs for seeding |
-| Forge entry + manifest | ✅ `src/index.js` + `manifest.yml` (app id placeholder) |
+| Forge entry + manifest | ✅ `src/index.js` + `manifest.yml` (real app id `35d1adc9…`) |
 | physisContext adapter (WASM) | ✅ wired — `analyze()` over file contents |
-| Confluence / Bitbucket / file-content fetch | ✅ implemented, parsers unit-tested (not run live yet) |
-| UI Kit panel (`render: native`, `src/frontend/index.jsx`) | ✅ written; bundles via esbuild (`verify:panel`) |
-| Deploy to a dev Jira site | ⬜ needs Atlassian account + `forge login` |
-| Rovo / MCP bonus surface | ⬜ after the panel works |
+| Confluence fetch | ✅ live-verified as-user (panel identity); as-app empty → labelled gap |
+| Bitbucket fetch | ⚠️ implemented + parsers tested; scope excluded (workspace-vs-site) → explicit gap |
+| UI Kit panel (`render: native`, `src/frontend/index.jsx`) | ✅ renders live packets + scenario/what-if cards; `verify:panel` green |
+| Deploy to dev Jira site | ✅ development env, demo site installed |
+| Rovo / MCP bonus surface | ✅ 4 tools declared (`rovo:agent` + `action:` modules) |
 
-Tests: `npm test` → 20 passing (`node --test test/*.test.js`).
+Tests: `npm test` → 49 passing (`node --test test/*.test.js`).
 
 ---
 
 ## Run it (no Atlassian account needed)
 
 ```bash
-npm test                                       # 47 tests: fixtures, gates, scenarios, what-if, resolver parity, Rovo tools
+npm test                                       # 49 tests: fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in
 node src/impact.js DEMO-001 --assert            # full evidence packet + gates
 node src/impact.js DEMO-071 --assert            # second, fully-evidenced issue (no gap expected)
 node src/impact.js DEMO-001 --no-physis --assert  # physis off: explicit disabled gap
@@ -80,8 +84,8 @@ which is the Codegeist gate that proves this is not pure link traversal.
 | ≥1 evidence-gap notice | ✅ (`auth/middleware.rs` unindexed) |
 | Removing physis-core changes output | ✅ (`--no-physis`) |
 | Provenance (source + timestamp) per fact | ✅ |
-| Judge installs on their own dev Jira | ⬜ Forge deploy (login-gated) |
-| Seeded fixture loads without intervention | ✅ `seedDemo` + 15-issue fixture (execution needs deploy) |
+| Judge installs on their own dev Jira | ✅ deployed v3.9.0+ on demo site (see Judge path) |
+| Seeded fixture loads without intervention | ✅ `seedDemo` ran live (15 issues + links) |
 
 ---
 
@@ -101,10 +105,11 @@ a thin JS host shim**. The spike proved the core side works:
   `pkg/` is committed prebuilt, so the Forge function and the offline demo work
   from a fresh clone without a Rust toolchain; `./build.sh` regenerates it.
 
-**Remaining deploy unknown (Forge sandbox):** whether the function bundle may
-ship and instantiate the `.wasm` under `nodejs22.x`. If it cannot, fall back to
-a ~200-line JS port of just the scan slice; the heavy logic stays Rust in the
-Neo4j entry.
+**Deploy unknown resolved (2026-12-14):** Forge does not bundle loose `.wasm`
+files read via `fs`. The core ships inlined (base64) behind a static require
+(`src/wasm-pkg/`), and the live function loads it (`analyze() over N file(s)`
+provenance). Regenerate after rebuilding Rust: the inliner pattern is
+documented in `src/physis-wasm.js`.
 
 Vendored dependency: `vendor/physis-core` is the unmodified Apache-2.0
 physis-core v0.2.0 source, copied into the repo so the WASM core builds from a
@@ -123,32 +128,33 @@ BITBUCKET_REF=main            # optional, default "main"
 
 With it set: `getCommits` queries commits whose message references the issue and
 fetches each commit's changed files; `getFileContent` pulls raw source for
-`analyze()`; `getConfluenceMentions` runs a CQL text search per issue key. The
-endpoint shapes follow the public Bitbucket/Confluence REST docs but have **not
-been exercised against a live site** — parsing is defensive, so shape drift
-degrades to an evidence gap rather than a crash. URL builders + parsers are
-unit-tested (`test/atlassian.test.js`, `test/adapter.test.js`).
+`analyze()`; `getConfluenceMentions` runs a CQL text search per issue key.
+Jira + Confluence shapes **were exercised live** (2026-12-14): issue
+fetch/create/link and CQL search verified. Bitbucket shapes remain
+defensive/unexercised — and the `read:repository:bitbucket` scope is excluded
+from the deployed manifest (workspace scope cannot mix with site scopes;
+lint-bisected), so live `codePath` is an explicit gap until a
+workspace-scoped build ships. URL builders + parsers are unit-tested
+(`test/atlassian.test.js`, `test/adapter.test.js`).
 
-The resolver now loads the wasm: `physisContext` runs `analyze()` over the fetched
-file contents and the code-path shows real per-file coherence + k-NN neighbours
-(no more fixture callers/tests). What remains: supplying real contents
-(Bitbucket fetch in `getFileContent`), and confirming Forge ships + instantiates
-the `.wasm` at deploy.
+The resolver loads the wasm: `physisContext` runs `analyze()` over fetched
+file contents and the code-path shows real per-file coherence + k-NN neighbours.
+Live file contents need a configured Bitbucket repo (see scope note above).
 
 ---
 
-## Next steps (in order)
+## Judge path (10 minutes)
 
-1. `npm i -g @forge/cli` then `forge login` (browser) — manual.
-2. `forge register physis-impact --personal -y` in this directory (fills
-   `manifest.yml` app.id). Deps are already pinned + installed.
-3. Set `BITBUCKET_WORKSPACE` / `BITBUCKET_REPO` (`/ref`) for the target repo.
-4. `forge deploy` — bundles `src/frontend/index.jsx` (UI Kit) + `src/index.js`
-   (resolver) and ships the wasm; this is where Forge's `.wasm` handling is
-   confirmed.
-5. Install on a dev Jira site; confirm the panel renders real `issuelinks`,
-   real Bitbucket code path, and that Forge instantiates the wasm.
-6. Add the Rovo action (bonus $1,500) wrapping the same `getImpactData`.
+Offline (no account): `npm ci && npm run verify` → 49/49, WASM OK, panel OK;
+then the three `demo` commands above (base, contradiction/withdrawal
+scenarios, what-if). This is the full differentiator story.
+
+Live (dev site): `forge login`, inject the real app id into `manifest.yml`
+if still placeholder, set `PHYSIS_DEMO_SCENARIOS=1` on the function to show
+demo scenarios (default off = clean packet), then
+`scripts/deploy.sh` (lint + deploy + install/upgrade commands), seed via
+`seedDemo`, open DEMO-1 → Physis Impact panel. Panel reads run as the
+viewing user; expect Confluence evidence there, Bitbucket as an explicit gap.
 
 ---
 

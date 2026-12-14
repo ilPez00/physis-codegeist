@@ -1,22 +1,25 @@
 # W8 submission pack — Codegeist (Physis Impact)
 
 All claims below are reproducible from `~/dev/hackmaxx/submissions/codegeist`
-(or the standalone `ilPez00/physis-codegeist` at `f92ca7c`, 47/47 tests).
+(or the standalone `ilPez00/physis-codegeist`, 49/49 tests).
 
 ## 1. Measured numbers (reproducible)
 
 ```bash
-npm test                                  # 47/47 passing
+npm test                                  # 49/49 passing
 node wasm-core/test.js                    # WASM OK
 npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis: All gates passed.
 ```
 
-- 47/47 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools).
+- 49/49 tests (fixtures, gates, scenarios, what-if, resolver parity, Rovo tools, identity/opt-in).
 - WASM core `analyze()` OK; all three demo scenarios pass `--assert` with physis
   on and off.
 - Per-issue analysis parity: offline CLI and live resolver return deep-equal
   `codePath`, `scenarios`, `gaps`, `linked`, `confluence`, and what-if results.
 - `npm run verify:panel` passes (parse + export contract) once deps installed.
+- Live (2026-12-14): app v3.9.0+ deployed; `seedDemo` created 15 DEMO issues
+  live; `getImpact DEMO-1` HTTP 200 with 3 linked issues. Panel reads run
+  as the viewing user (F1); demo scenarios opt-in via `PHYSIS_DEMO_SCENARIOS=1` (F2).
 
 ## 2. Honest limits (labelled, not hidden)
 
@@ -25,11 +28,22 @@ npm run demo:all                          # DEMO-001, DEMO-071, and --no-physis:
   is excluded from the deployed manifest: it is a workspace scope and Forge
   lint forbids mixing it with the site scopes the panel needs. Bitbucket reads
   surface as an explicit gap until a workspace-scoped build ships.
-- **Forge deploy done (W9), live panel pending** — app `35d1adc9…` deployed to
-  the development environment on 2026-12-14 (`forge lint` clean, version 2.0.0).
-  The Rust/WASM core ships inlined (base64) behind a static require, since Forge
-  does not bundle loose `.wasm` files; offline gate unchanged (47/47, WASM OK).
-  Installing on the demo site and seeding DEMO is the remaining live step.
+- **Forge deploy done (W9), live-verified** — app `35d1adc9…` deployed to the
+  development environment on 2026-12-14 (`forge lint` clean) and installed on
+  demo site `one-atlas-fodo.atlassian.net` (Jira + Confluence). The Rust/WASM
+  core ships inlined (base64) behind a static require, since Forge does not
+  bundle loose `.wasm` files; offline gate green (49/49, WASM OK). Live proof:
+  `seedDemo` created 15 DEMO issues + links in Jira; `getImpact` on DEMO-1
+  returns the linked packet (3 links) with explicit gaps.
+- **Confluence identity (measured, F1):** as-app CQL and content listing
+  returned empty on the demo site while as-user CQL found the pages.
+  Panel/Rovo reads now run `asUser()` (the viewing user); seed/webtrigger
+  remain as-app (no user context). Where evidence is still absent it is a
+  labelled gap, never hidden. Seeded OPS/SEC spaces/pages were created via
+  API token as the user.
+- **Demo scenarios opt-in (F2):** contradiction/withdrawal/what-if attach
+  live only with `PHYSIS_DEMO_SCENARIOS=1` (per-environment at deploy);
+  default off preserves the no-leak invariant for real issues.
 - **Teamwork Graph preview constraint** — one preview surfaced by the fixture;
   documented as a constraint, not a bug fixed.
 

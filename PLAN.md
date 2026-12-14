@@ -210,9 +210,14 @@ Done and verified (`npm test` 47/47, `wasm-core/test.js` WASM OK, all three demo
 - **W8 done.** `SUBMISSION-PACK.md`: measured numbers, labelled limits, build
   disclosure, retraction receipt, Devpost copy, 5-minute video script.
 
-Not done: W9 (Forge deploy — blocked on your Atlassian account/API;
-`.wasm`-in-Forge still unverified). Standalone `ilPez00/physis-codegeist`
-synced to `8bd1eb3` (2026-12-14); fresh-clone `npm ci && npm run verify` green.
+- **W9 done (2026-12-14).** App `35d1adc9…` deployed to development
+  (v3.9.0+, `forge lint` clean) and installed on
+  `one-atlas-fodo.atlassian.net`; `seedDemo` created 15 DEMO issues + links
+  live; `getImpact` returns linked packets. WASM ships inlined for Forge
+  bundling. Fixes pass (F1 as-user panel reads, F2 opt-in demo scenarios
+  `PHYSIS_DEMO_SCENARIOS=1`, F4/F5 deploy.sh + template tidy) keep the gate
+  at 49/49. Live limits, labelled: Confluence as-app empty (panel now
+  as-user), Bitbucket scope excluded (workspace-vs-site) → explicit gap.
 
 Run: `npm test` · `node src/impact.js DEMO-001 --assert` · `node src/impact.js DEMO-071 --assert`
 · `node src/impact.js DEMO-001 --no-physis --assert` · `node wasm-core/test.js`.

@@ -3,10 +3,12 @@
 // from forge-adapter.js so URL construction and response parsing are unit
 // testable without a live Atlassian instance.
 //
-// NOTE: the endpoint shapes below follow the public Bitbucket Cloud / Confluence
-// Cloud REST docs, but they have NOT been exercised against a live site yet.
-// Parsing is defensive (optional chaining + defaults) so a shape drift degrades
-// to "missing evidence" rather than a crash.
+// NOTE: Jira + Confluence shapes were exercised live on
+// one-atlas-fodo.atlassian.net (2026-12-14, W9): issue fetch/create/link and
+// CQL search verified; as-app Confluence search returned empty there while
+// as-user succeeded (see forge-adapter identity split). Bitbucket shapes are
+// still unexercised live. Parsing is defensive (optional chaining + defaults)
+// so shape drift degrades to "missing evidence" rather than a crash.
 
 function repoConfig(env = process.env) {
   const workspace = (env.BITBUCKET_WORKSPACE || '').trim();

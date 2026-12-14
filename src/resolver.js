@@ -8,7 +8,9 @@ const { buildPacket } = require('./impact');
 
 // api contract (all async):
 //   getIssue(key)            -> {summary,status,components,links:[{key,type}]} | null
-//   getConfluenceMentions(keys) -> [{title,space,mentions,updated}]
+//   getConfluenceMentions(keys, terms?) -> [{title,space,mentions,updated}]
+//     terms: optional extra CQL text terms (issue summaries) tried when a
+//     key search matches nothing — pages often cite topics, not keys.
 //   getCommits(key)          -> [{hash,issue,message,files,date}]
 //   physisContext(files)     -> { physis: {file:{callers,tests}}, unindexed:[...] }
 //   getScenarios?(key)       -> scenario metadata for demo keys (optional; live mode returns null)
@@ -22,7 +24,14 @@ async function getImpactData(api, key, { usePhysis = true, jiraAt } = {}) {
   }
 
   const linkedKeys = Object.keys(issues);
-  const confluence = await api.getConfluenceMentions(linkedKeys);
+  const terms = [
+    ...new Set(
+      Object.values(issues)
+        .map((i) => i && i.summary)
+        .filter((s) => typeof s === 'string' && s.trim())
+    ),
+  ];
+  const confluence = await api.getConfluenceMentions(linkedKeys, terms);
   const commits = await api.getCommits(key);
   const files = [...new Set(commits.flatMap((c) => c.files || []))];
 

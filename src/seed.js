@@ -61,6 +61,12 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
   const plan = buildSeedPlan(fx);
   const mapping = {};
 
+  // Fresh sites have no DEMO project; createIssue then 400s. Ensure it
+  // exists first (idempotent: reuse when already present).
+  if (api.ensureProject) {
+    await api.ensureProject(jiraProject);
+  }
+
   for (const c of plan.creations) {
     const created = await api.createIssue({
       project: jiraProject,
@@ -79,12 +85,20 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
     await api.createLink(toJiraLink(fromKey, toKey, l.type));
   }
 
+  // Confluence page creation needs a write scope the deployed app may not
+  // hold (401 as-app on fresh sites). Never fail the whole seed for it:
+  // record each skipped page as an explicit gap instead.
+  const gaps = [];
   for (const page of plan.confluence) {
-    await api.createPage({
-      space: page.space,
-      title: page.title,
-      mentions: page.mentions.map((ref) => mapping[ref] || ref),
-    });
+    try {
+      await api.createPage({
+        space: page.space,
+        title: page.title,
+        mentions: page.mentions.map((ref) => mapping[ref] || ref),
+      });
+    } catch (e) {
+      gaps.push(`confluence page "${page.title}" (${page.space}): ${String((e && e.message) || e)}`);
+    }
   }
 
   return {
@@ -92,8 +106,9 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
     created: {
       issues: plan.creations.length,
       links: plan.links.length,
-      pages: plan.confluence.length,
+      pages: plan.confluence.length - gaps.length,
     },
+    gaps,
   };
 }
 
