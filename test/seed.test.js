@@ -118,3 +118,54 @@ test('runSeed reuses existing issues by summary and skips duplicate links (R2)',
   const totalLinks = Object.values(fx.issues).reduce((n, i) => n + (i.links || []).length, 0);
   assert.equal(res.created.links + res.skippedLinks.length, totalLinks, 'every link accounted for');
 });
+
+test('runSeed transitions non-To-Do fixtures, skips already-correct, gaps on failure (U1)', async () => {
+  const fx = loadFixture();
+  const transitionedTo = [];
+  const api = {
+    // Bare-string finder (older adapter shape): status unknown -> attempt all.
+    async findIssueBySummary(_p, summary) {
+      const ref = Object.keys(fx.issues).find((r) => fx.issues[r].summary === summary);
+      return ref ? `LIVE-${ref}` : null;
+    },
+    async createIssue() { throw new Error('must not create: all reused'); },
+    async createLink() { return true; },
+    async createPage() { return {}; },
+    async transitionIssue(key, target) {
+      transitionedTo.push([key, target]);
+      if (target === 'Done') return false; // simulate no matching transition
+      return true;
+    },
+  };
+
+  const res = await runSeed(api, fx);
+  const nonTodo = Object.values(fx.issues).filter((i) => i.status && i.status !== 'To Do').length;
+  assert.equal(transitionedTo.length, nonTodo, 'every non-To-Do fixture attempted');
+  assert.ok(transitionedTo.every(([, t]) => t === 'In Progress' || t === 'Done'), 'targets are fixture statuses');
+  assert.equal(res.transitioned, transitionedTo.filter(([, t]) => t === 'In Progress').length);
+  assert.ok(res.gaps.some((g) => /transition .*Done/.test(g)), 'failed transitions become gaps, not fatal');
+});
+
+test('runSeed skips transition when finder reports already-correct status (U1)', async () => {
+  const fx = loadFixture();
+  let transitions = 0;
+  const api = {
+    // Object-shaped finder with localized status names (Italian site).
+    async findIssueBySummary(_p, summary) {
+      const ref = Object.keys(fx.issues).find((r) => fx.issues[r].summary === summary);
+      if (!ref) return null;
+      const st = fx.issues[ref].status;
+      const localized = st === 'In Progress' ? 'In corso' : st === 'Done' ? 'Completata' : 'Da completare';
+      return { key: `LIVE-${ref}`, status: localized };
+    },
+    async createIssue() { throw new Error('must not create: all reused'); },
+    async createLink() { return true; },
+    async createPage() { return {}; },
+    async transitionIssue() { transitions += 1; return true; },
+  };
+
+  const res = await runSeed(api, fx);
+  assert.equal(transitions, 0, 'already-correct statuses are not re-transitioned');
+  assert.equal(res.transitioned, 0);
+  assert.equal(res.gaps.length, 0);
+});

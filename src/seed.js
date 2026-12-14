@@ -71,17 +71,21 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
   // existing issues are reused instead of duplicated, so re-seeding is
   // safe. Adapters without it keep create-all behaviour.
   let reused = 0;
+  const currentStatus = {}; // ref -> live status name (when finder reports it)
   for (const c of plan.creations) {
-    let existingKey = null;
+    let found = null;
     if (api.findIssueBySummary) {
       try {
-        existingKey = await api.findIssueBySummary(jiraProject, c.summary);
+        found = await api.findIssueBySummary(jiraProject, c.summary);
       } catch {
-        existingKey = null; // search unavailable: fall through to create
+        found = null; // search unavailable: fall through to create
       }
     }
-    if (existingKey) {
-      mapping[c.ref] = existingKey;
+    // Finder may return a bare key (older adapters) or {key, status}.
+    const foundKey = found && typeof found === 'object' ? found.key : found;
+    if (foundKey) {
+      mapping[c.ref] = foundKey;
+      if (found && typeof found === 'object' && found.status) currentStatus[c.ref] = found.status;
       reused += 1;
       continue;
     }
@@ -91,6 +95,25 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
       components: c.components,
     });
     mapping[c.ref] = created.key;
+  }
+
+  // Status fidelity (U1): created issues land in To Do; transition to the
+  // fixture status best-effort. Failures become gaps, never fatal.
+  const transitionGaps = [];
+  let transitioned = 0;
+  if (api.transitionIssue) {
+    for (const c of plan.creations) {
+      const target = c.status;
+      if (!target || target === 'To Do') continue;
+      if (currentStatus[c.ref] && sameStatus(currentStatus[c.ref], target)) continue;
+      try {
+        const ok = await api.transitionIssue(mapping[c.ref], target);
+        if (ok) transitioned += 1;
+        else transitionGaps.push(`transition ${mapping[c.ref]} -> ${target}: no matching transition`);
+      } catch (e) {
+        transitionGaps.push(`transition ${mapping[c.ref]} -> ${target}: ${String((e && e.message) || e)}`);
+      }
+    }
   }
 
   // Duplicate links 400 on re-seed (link already exists): skip with a
@@ -133,9 +156,22 @@ async function runSeed(api, fx, { jiraProject = fx.project } = {}) {
       pages: plan.confluence.length - gaps.length,
     },
     reused,
+    transitioned,
     skippedLinks,
-    gaps,
+    gaps: [...gaps, ...transitionGaps],
   };
+}
+
+// Locale-proof status comparison: en/it display names for the same state.
+function sameStatus(liveName, targetName) {
+  const canon = (s) => {
+    const n = String(s || '').toLowerCase();
+    if (n.includes('progress') || n.includes('corso')) return 'in progress';
+    if (n.includes('done') || n.includes('complet')) return 'done';
+    if (n.includes('to do') || n.includes('completare') || n === 'da completare') return 'to do';
+    return n;
+  };
+  return canon(liveName) === canon(targetName);
 }
 
 module.exports = { buildSeedPlan, toJiraLink, runSeed };

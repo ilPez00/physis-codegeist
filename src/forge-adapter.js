@@ -228,16 +228,45 @@ function makeForgeAdapter(api, { asUser = false } = {}) {
         headers: JSON_HEADERS,
         body: JSON.stringify({
           jql: `project = ${project}`,
-          fields: ['summary'],
+          fields: ['summary', 'status'],
           maxResults: 100,
         }),
       });
       if (!r.ok) return null;
       const d = await r.json();
       for (const iss of d.issues || []) {
-        if (iss.fields && iss.fields.summary === summary) return iss.key;
+        if (iss.fields && iss.fields.summary === summary) {
+          return { key: iss.key, status: (iss.fields.status || {}).name || null };
+        }
       }
       return null;
+    },
+    // Transition to a fixture status, locale-proof: match by target status
+    // id first (In Progress=3, Done=10002 on the demo site — probed live),
+    // then by name fragments in en/it. Returns true when transitioned.
+    async transitionIssue(key, targetName) {
+      const wanted = String(targetName || '').toLowerCase();
+      const byId = { 'in progress': ['3'], done: ['10002'] }[wanted] || [];
+      const byFrag = {
+        'in progress': ['progress', 'corso', 'avanzamento'],
+        done: ['done', 'complet'],
+      }[wanted] || [wanted];
+      const listRes = await jira(`/rest/api/3/issue/${key}/transitions`);
+      if (!listRes.ok) return false;
+      const { transitions } = await listRes.json();
+      const match = (transitions || []).find((t) => {
+        const to = t.to || {};
+        if (byId.includes(String(to.id))) return true;
+        const nm = String(to.name || '').toLowerCase();
+        return nm === wanted || byFrag.some((f) => nm.includes(f));
+      });
+      if (!match) return false;
+      const r = await jira(`/rest/api/3/issue/${key}/transitions`, {
+        method: 'POST',
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ transition: { id: String(match.id) } }),
+      });
+      return !!r.ok;
     },
     async ensureProject(key) {
       const existing = await jira(`/rest/api/3/project/${key}`);
